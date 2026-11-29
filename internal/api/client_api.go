@@ -44,6 +44,9 @@ type ClientAPI interface {
 	ListFirewallPolicies(ctx context.Context, workspace string) ([]FirewallPolicy, error)
 	CreateFirewallPolicy(ctx context.Context, workspace string, req CreateFirewallPolicyRequest) (FirewallPolicy, error)
 	DeleteFirewallPolicy(ctx context.Context, workspace, uid string) error
+	ListVolumes(ctx context.Context, workspace string) ([]Volume, error)
+	CreateVolume(ctx context.Context, workspace string, req CreateVolumeRequest) (VolumeOperationResult, error)
+	DeleteVolume(ctx context.Context, workspace, uid string) (VolumeOperationResult, error)
 	ListInvitations(ctx context.Context, workspaceUID, workspaceSlug string) ([]WorkspaceInvitation, error)
 	RevokeInvitation(ctx context.Context, workspaceUID, workspaceSlug, invitationUID string) (WorkspaceInvitation, error)
 	ListDatabases(ctx context.Context, workspace string) ([]Database, error)
