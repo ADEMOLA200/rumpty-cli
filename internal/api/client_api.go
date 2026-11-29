@@ -61,6 +61,7 @@ type ClientAPI interface {
 	ListClusters(ctx context.Context, workspace string) ([]Cluster, error)
 	DeleteCluster(ctx context.Context, workspace, uid string) (ClusterOperationResult, error)
 	GetCluster(ctx context.Context, workspace, uid string) (Cluster, error)
+	CreateCluster(ctx context.Context, workspace string, req *CreateClusterRequest, idempotency string) (ClusterOperationResult, error)
 	AttachVolume(ctx context.Context, workspace, volumeUID, vmUID string) (VolumeOperationResult, error)
 	DetachVolume(ctx context.Context, workspace, volumeUID string) (VolumeOperationResult, error)
 	ListInvitations(ctx context.Context, workspaceUID, workspaceSlug string) ([]WorkspaceInvitation, error)

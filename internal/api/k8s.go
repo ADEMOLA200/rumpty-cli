@@ -50,3 +50,22 @@ func (c *Client) GetCluster(ctx context.Context, workspace, uid string) (Cluster
 	err := c.getWithOptions(ctx, "/v1/kubernetes/clusters/"+url.PathEscape(uid), &data, workspaceRequestOptions(workspace, ""))
 	return data, err
 }
+
+// CreateClusterRequest is the body for creating a Kubernetes cluster. Every
+// field except Name is optional.
+type CreateClusterRequest struct {
+	Name                 string `json:"name"`
+	Version              string `json:"version,omitempty"`
+	ImageSlug            string `json:"image_slug,omitempty"`
+	ControlPlanePlanSlug string `json:"control_plane_plan_slug,omitempty"`
+	WorkerPlanSlug       string `json:"worker_plan_slug,omitempty"`
+	WorkerCount          int    `json:"worker_count,omitempty"`
+}
+
+// CreateCluster queues a new cluster and returns 202 with the create
+// operation. Poll Get an operation or Get a cluster until it is running.
+func (c *Client) CreateCluster(ctx context.Context, workspace string, req *CreateClusterRequest, idempotency string) (ClusterOperationResult, error) {
+	var data ClusterOperationResult
+	err := c.post(ctx, "/v1/kubernetes/clusters", req, &data, workspaceRequestOptions(workspace, idempotency))
+	return data, err
+}
