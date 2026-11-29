@@ -42,8 +42,6 @@ func Create(ctx context.Context, rt *app.Runtime, name string, opts CreateOpts) 
 		return err
 	}
 
-	// The create operation succeeded; wait for the cluster itself to read
-	// running, since provisioning continues after the operation.
 	spin.Update("Waiting for " + name + " to be ready")
 	deadline := time.Now().Add(pollTimeout)
 	ticker := time.NewTicker(pollInterval)

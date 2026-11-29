@@ -51,8 +51,7 @@ func (c *Client) GetCluster(ctx context.Context, workspace, uid string) (Cluster
 	return data, err
 }
 
-// CreateClusterRequest is the body for creating a Kubernetes cluster. Every
-// field except Name is optional.
+// CreateClusterRequest is the body for creating a Kubernetes cluster.
 type CreateClusterRequest struct {
 	Name                 string `json:"name"`
 	Version              string `json:"version,omitempty"`
@@ -63,7 +62,7 @@ type CreateClusterRequest struct {
 }
 
 // CreateCluster queues a new cluster and returns 202 with the create
-// operation. Poll Get an operation or Get a cluster until it is running.
+// operation.
 func (c *Client) CreateCluster(ctx context.Context, workspace string, req *CreateClusterRequest, idempotency string) (ClusterOperationResult, error) {
 	var data ClusterOperationResult
 	err := c.post(ctx, "/v1/kubernetes/clusters", req, &data, workspaceRequestOptions(workspace, idempotency))

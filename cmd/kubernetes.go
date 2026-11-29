@@ -84,6 +84,9 @@ func newK8sCreateCmd(rt *app.Runtime) *cobra.Command {
 			if err := rt.Config.ValidateForSSH(); err != nil {
 				return config.NewUsageError("%v", err)
 			}
+			if cmd.Flags().Changed("workers") && (opts.Workers < 1 || opts.Workers > 3) {
+				return config.NewUsageError("--workers must be between 1 and 3, got %d", opts.Workers)
+			}
 			return kubernetes.Create(cmd.Context(), rt, args[0], opts)
 		},
 	}
