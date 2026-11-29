@@ -34,6 +34,8 @@ func newWorkspacesCmd(rt *app.Runtime) *cobra.Command {
 	addOutputFlag(cmd, &output)
 	cmd.AddCommand(newWSInvitationsCmd(rt))
 	cmd.AddCommand(newWSInviteCmd(rt))
+	cmd.AddCommand(newWSRemoveCmd(rt))
+	cmd.AddCommand(newWSRoleCmd(rt))
 	return cmd
 }
 
@@ -99,5 +101,41 @@ func newWSInviteCmd(rt *app.Runtime) *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&role, "role", "developer", "Role the invitee gets when they accept: admin, developer or viewer")
+	return cmd
+}
+
+func newWSRemoveCmd(rt *app.Runtime) *cobra.Command {
+	var yes bool
+	cmd := &cobra.Command{
+		Use:     "remove <workspace> <member>",
+		Short:   "Remove a member from a workspace",
+		Long:    "Remove a member from a workspace by username, email or membership uid. They lose access immediately; resources they created stay. You cannot remove yourself or the owner.",
+		Example: `  rumpty ws remove prod-team ada@example.com`,
+		Args:    cobra.ExactArgs(2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := rt.Config.ValidateForAuth(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return workspace.RmMember(cmd.Context(), rt, args[0], args[1], yes)
+		},
+	}
+	cmd.Flags().BoolVar(&yes, "yes", false, "Skip the confirmation prompt")
+	return cmd
+}
+
+func newWSRoleCmd(rt *app.Runtime) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:     "role <workspace> <member> <role>",
+		Short:   "Change a member's role",
+		Long:    "Change a member's role to admin, developer or viewer. The new permissions apply to their next request.",
+		Example: `  rumpty ws role prod-team ada@example.com viewer`,
+		Args:    cobra.ExactArgs(3),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := rt.Config.ValidateForAuth(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return workspace.SetRole(cmd.Context(), rt, args[0], args[1], args[2])
+		},
+	}
 	return cmd
 }
