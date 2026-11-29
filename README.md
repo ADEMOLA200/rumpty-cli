@@ -103,6 +103,7 @@ Add `--watch` to keep syncing as files change, or `--daemon` to do the same in a
 | `workspaces` | List workspaces you can access |
 | `mcp` | Show how to connect Cursor, Claude Code, VS Code and other AI clients to Rumpty MCP; `mcp install <client>` writes the config for you |
 | `billing invoices` | List your invoices |
+| `db rm` | Delete a managed database (asks for confirmation) |
 | `completion` | Generate shell autocompletion script |
 
 Use `rumpty [command] --help` for details on any command.

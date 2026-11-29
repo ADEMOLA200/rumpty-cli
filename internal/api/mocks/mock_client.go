@@ -101,6 +101,21 @@ func (mr *MockClientAPIMockRecorder) CreateLoadBalancer(ctx, workspace, req, ide
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateLoadBalancer", reflect.TypeOf((*MockClientAPI)(nil).CreateLoadBalancer), ctx, workspace, req, idempotency)
 }
 
+// DeleteDatabase mocks base method.
+func (m *MockClientAPI) DeleteDatabase(ctx context.Context, workspace, dbUID, idempotency string) (api.DatabaseOperationResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteDatabase", ctx, workspace, dbUID, idempotency)
+	ret0, _ := ret[0].(api.DatabaseOperationResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteDatabase indicates an expected call of DeleteDatabase.
+func (mr *MockClientAPIMockRecorder) DeleteDatabase(ctx, workspace, dbUID, idempotency any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteDatabase", reflect.TypeOf((*MockClientAPI)(nil).DeleteDatabase), ctx, workspace, dbUID, idempotency)
+}
+
 // DeleteLoadBalancer mocks base method.
 func (m *MockClientAPI) DeleteLoadBalancer(ctx context.Context, workspace, uid, idempotency string) (api.LoadBalancerOperationResult, error) {
 	m.ctrl.T.Helper()
@@ -204,6 +219,21 @@ func (m *MockClientAPI) ListAssetBuckets(ctx context.Context, workspace string) 
 func (mr *MockClientAPIMockRecorder) ListAssetBuckets(ctx, workspace any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListAssetBuckets", reflect.TypeOf((*MockClientAPI)(nil).ListAssetBuckets), ctx, workspace)
+}
+
+// ListDatabases mocks base method.
+func (m *MockClientAPI) ListDatabases(ctx context.Context, workspace string) ([]api.Database, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListDatabases", ctx, workspace)
+	ret0, _ := ret[0].([]api.Database)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListDatabases indicates an expected call of ListDatabases.
+func (mr *MockClientAPIMockRecorder) ListDatabases(ctx, workspace any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListDatabases", reflect.TypeOf((*MockClientAPI)(nil).ListDatabases), ctx, workspace)
 }
 
 // ListInvoices mocks base method.
