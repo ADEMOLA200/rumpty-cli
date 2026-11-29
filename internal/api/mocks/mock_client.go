@@ -191,6 +191,21 @@ func (mr *MockClientAPIMockRecorder) CreateLoadBalancer(ctx, workspace, req, ide
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateLoadBalancer", reflect.TypeOf((*MockClientAPI)(nil).CreateLoadBalancer), ctx, workspace, req, idempotency)
 }
 
+// CreateObjectReadURL mocks base method.
+func (m *MockClientAPI) CreateObjectReadURL(ctx context.Context, workspace, objectUID string) (api.ObjectReadURLResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateObjectReadURL", ctx, workspace, objectUID)
+	ret0, _ := ret[0].(api.ObjectReadURLResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateObjectReadURL indicates an expected call of CreateObjectReadURL.
+func (mr *MockClientAPIMockRecorder) CreateObjectReadURL(ctx, workspace, objectUID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateObjectReadURL", reflect.TypeOf((*MockClientAPI)(nil).CreateObjectReadURL), ctx, workspace, objectUID)
+}
+
 // CreateVolume mocks base method.
 func (m *MockClientAPI) CreateVolume(ctx context.Context, workspace string, req api.CreateVolumeRequest) (api.VolumeOperationResult, error) {
 	m.ctrl.T.Helper()
