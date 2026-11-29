@@ -56,6 +56,21 @@ func (mr *MockClientAPIMockRecorder) AddLoadBalancerTargets(ctx, workspace, uid,
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddLoadBalancerTargets", reflect.TypeOf((*MockClientAPI)(nil).AddLoadBalancerTargets), ctx, workspace, uid, vmUIDs, idempotency)
 }
 
+// AddSSHKey mocks base method.
+func (m *MockClientAPI) AddSSHKey(ctx context.Context, workspace string, req api.AddSSHKeyRequest) (api.SSHKey, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "AddSSHKey", ctx, workspace, req)
+	ret0, _ := ret[0].(api.SSHKey)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// AddSSHKey indicates an expected call of AddSSHKey.
+func (mr *MockClientAPIMockRecorder) AddSSHKey(ctx, workspace, req any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddSSHKey", reflect.TypeOf((*MockClientAPI)(nil).AddSSHKey), ctx, workspace, req)
+}
+
 // CreateAssetAccessKey mocks base method.
 func (m *MockClientAPI) CreateAssetAccessKey(ctx context.Context, workspace, bucketUID string, req api.CreateAssetAccessKeyRequest) (api.CreateAssetAccessKeyResult, error) {
 	m.ctrl.T.Helper()
