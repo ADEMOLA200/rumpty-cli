@@ -51,8 +51,6 @@ type Deployment struct {
 }
 
 // ListDeployments returns the workspace's deployments, newest first.
-// Deleted deployments, pull request previews and one-click app components
-// are not included.
 func (c *Client) ListDeployments(ctx context.Context, workspace string) ([]Deployment, error) {
 	var data []Deployment
 	opts := requestOptions{

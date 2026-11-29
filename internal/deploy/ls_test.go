@@ -98,3 +98,16 @@ func TestLs_error(t *testing.T) {
 
 	require.ErrorIs(t, deploy.Ls(context.Background(), rt, term.OutputTable), assert.AnError)
 }
+
+func TestLs_fallsBackToDefaultURL(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	d := testDeployment()
+	d.PublicURL = ""
+	d.DefaultPublicURL = "https://cryptotax-ab12cd.rumptycloud.app"
+	mock.EXPECT().ListDeployments(gomock.Any(), "prod-team").Return([]api.Deployment{d}, nil)
+
+	rt, out := newDeployRuntime(t, mock)
+	require.NoError(t, deploy.Ls(context.Background(), rt, term.OutputTable))
+	assert.Contains(t, out.String(), "https://cryptotax-ab12cd.rumptycloud.app")
+}

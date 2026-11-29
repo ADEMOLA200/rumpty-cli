@@ -36,7 +36,11 @@ func Ls(ctx context.Context, rt *app.Runtime, format term.OutputFormat) error {
 	table := term.NewTable(out, "NAME", "STATUS", "PLAN", "BRANCH", "URL")
 	for i := range deployments {
 		d := &deployments[i]
-		table.Row(d.Name, statusText(d), d.PlanSlug, d.Branch, d.PublicURL)
+		url := d.PublicURL
+		if url == "" {
+			url = d.DefaultPublicURL
+		}
+		table.Row(d.Name, statusText(d), d.PlanSlug, d.Branch, url)
 	}
 	return table.Render()
 }
