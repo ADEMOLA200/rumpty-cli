@@ -12,8 +12,9 @@ func newSSHKeyCmd(rt *app.Runtime) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "ssh-key",
 		Short: "Manage your SSH public keys",
-		Long:  "Add and remove the SSH public keys on your Rumpty account.",
-		Example: `  rumpty ssh-key add
+		Long:  "List, add and remove SSH public keys.",
+		Example: `  rumpty ssh-key ls --ws acme
+  rumpty ssh-key add
   rumpty ssh-key add ~/.ssh/id_ed25519.pub --name laptop`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) > 0 {
@@ -23,8 +24,29 @@ func newSSHKeyCmd(rt *app.Runtime) *cobra.Command {
 		},
 	}
 
-	cmd.AddCommand(newSSHKeyAddCmd(rt))
-	cmd.AddCommand(newSSHKeyRmCmd(rt))
+	cmd.AddCommand(newSSHKeyListCmd(rt), newSSHKeyAddCmd(rt), newSSHKeyRmCmd(rt))
+	return cmd
+}
+
+func newSSHKeyListCmd(rt *app.Runtime) *cobra.Command {
+	var output string
+	cmd := &cobra.Command{
+		Use:     "ls",
+		Short:   "List SSH public keys available in the workspace",
+		Example: "  rumpty ssh-key ls --ws acme -o json",
+		Args:    cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			format, err := outputFormat(output)
+			if err != nil {
+				return err
+			}
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return sshkeys.List(cmd.Context(), rt, format)
+		},
+	}
+	addOutputFlag(cmd, &output)
 	return cmd
 }
 
