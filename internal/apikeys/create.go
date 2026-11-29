@@ -19,6 +19,9 @@ type CreateOpts struct {
 	Permissions string
 }
 
+// maxExpiresDays is the longest lifetime the API grants.
+const maxExpiresDays = 730
+
 // Create makes a new personal API key and prints its one-time token.
 func Create(ctx context.Context, rt *app.Runtime, name string, opts CreateOpts) error {
 	if name == "" {
@@ -26,6 +29,9 @@ func Create(ctx context.Context, rt *app.Runtime, name string, opts CreateOpts) 
 	}
 	if opts.NeverExpiry && opts.ExpiresDays > 0 {
 		return config.NewUsageError("--never-expires and --expires-days cannot be combined")
+	}
+	if opts.ExpiresDays < 0 || opts.ExpiresDays > maxExpiresDays {
+		return config.NewUsageError("--expires-days must be between 1 and %d", maxExpiresDays)
 	}
 	scope := strings.ToLower(strings.TrimSpace(opts.Scope))
 	if scope != "" && scope != "cli" && scope != "mcp" {

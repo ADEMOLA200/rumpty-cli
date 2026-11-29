@@ -44,15 +44,13 @@ type CreateAPIKeyRequest struct {
 	Permissions   []string `json:"permissions,omitempty"`
 }
 
-// CreateAPIKeyResult is the response for creating an API key. Token is the
-// full secret token, shown only once.
+// CreateAPIKeyResult is the response for creating an API key.
 type CreateAPIKeyResult struct {
 	APIKey
 	Token string `json:"token"`
 }
 
-// CreateAPIKey creates a personal API key. The full token appears only in
-// this response and cannot be retrieved again.
+// CreateAPIKey creates a personal API key.
 func (c *Client) CreateAPIKey(ctx context.Context, req CreateAPIKeyRequest) (CreateAPIKeyResult, error) {
 	var data CreateAPIKeyResult
 	err := c.post(ctx, "/v1/api-keys", req, &data, requestOptions{})

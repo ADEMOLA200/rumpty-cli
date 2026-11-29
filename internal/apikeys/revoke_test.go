@@ -113,3 +113,15 @@ func TestCreate_rejectsBadScope(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "cli or mcp")
 }
+
+func TestCreate_rejectsExpiryOutsideAPIRange(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	rt, _ := newRevokeRuntime(t, mock)
+
+	for _, days := range []int{-1, 731, 9999} {
+		err := apikeys.Create(context.Background(), rt, "ci", apikeys.CreateOpts{ExpiresDays: days})
+		require.Error(t, err, days)
+		assert.Contains(t, err.Error(), "between 1 and 730")
+	}
+}
