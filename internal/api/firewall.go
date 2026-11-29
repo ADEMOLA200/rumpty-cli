@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"net/url"
 )
 
@@ -60,4 +61,36 @@ func (c *Client) CreateFirewallPolicy(ctx context.Context, workspace string, req
 // step.
 func (c *Client) DeleteFirewallPolicy(ctx context.Context, workspace, uid string) error {
 	return c.deleteWithOptions(ctx, "/v1/firewall-policies/"+url.PathEscape(uid), nil, workspaceRequestOptions(workspace, ""))
+}
+
+// AddFirewallRuleRequest is the body for adding a rule to a firewall policy.
+type AddFirewallRuleRequest struct {
+	Direction   string `json:"direction,omitempty"`
+	Action      string `json:"action,omitempty"`
+	Protocol    string `json:"protocol,omitempty"`
+	PortStart   int    `json:"port_start,omitempty"`
+	PortEnd     int    `json:"port_end,omitempty"`
+	CIDR        string `json:"cidr"`
+	Description string `json:"description,omitempty"`
+}
+
+// FirewallRuleResult is the response for adding a firewall rule.
+type FirewallRuleResult struct {
+	FirewallRule
+	OperationID string `json:"operation_id"`
+}
+
+// AddFirewallRule adds an allow rule to a firewall policy.
+func (c *Client) AddFirewallRule(ctx context.Context, workspace, policyUID string, req *AddFirewallRuleRequest) (FirewallRuleResult, error) {
+	var data FirewallRuleResult
+	err := c.post(ctx, fmt.Sprintf("/v1/firewall-policies/%s/rules", url.PathEscape(policyUID)),
+		req, &data, workspaceRequestOptions(workspace, ""))
+	return data, err
+}
+
+// DeleteFirewallRule deletes a rule from a firewall policy, including the
+// default SSH and app-port rules.
+func (c *Client) DeleteFirewallRule(ctx context.Context, workspace, policyUID, ruleUID string) error {
+	return c.deleteWithOptions(ctx, fmt.Sprintf("/v1/firewall-policies/%s/rules/%s",
+		url.PathEscape(policyUID), url.PathEscape(ruleUID)), nil, workspaceRequestOptions(workspace, ""))
 }
