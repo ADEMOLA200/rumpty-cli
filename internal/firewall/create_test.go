@@ -147,3 +147,66 @@ func TestRmRule_unknownRefListsRules(t *testing.T) {
 	assert.Contains(t, err.Error(), "no rule")
 	assert.Contains(t, err.Error(), "tcp/22")
 }
+
+func TestAttach_toVMWaitsAndReports(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().ListFirewallPolicies(gomock.Any(), "prod-team").Return([]api.FirewallPolicy{testPolicy()}, nil)
+	mock.EXPECT().ListVMs(gomock.Any(), "prod-team").Return([]api.VM{{UID: "vm-1", Name: "web-1", Slug: "web-1", Status: "running", ZoneSlug: "olas-closet"}}, nil)
+	mock.EXPECT().AttachFirewallPolicy(gomock.Any(), "prod-team", "fw-1", api.FirewallAttachRequest{ResourceType: "vm", ResourceUID: "vm-1"}).Return(api.FirewallAttachResult{
+		FirewallAttachment: api.FirewallAttachment{UID: "att-1", ResourceType: "vm", Resource: api.FirewallAttachmentResource{UID: "vm-1", Name: "web-1", Slug: "web-1", Status: "running"}},
+		OperationID:        "op-9",
+	}, nil)
+	mock.EXPECT().GetOperation(gomock.Any(), "prod-team", "op-9").Return(api.Operation{UID: "op-9", Status: "succeeded"}, nil)
+
+	rt, out := newFirewallRuntime(t, mock)
+
+	require.NoError(t, firewall.Attach(context.Background(), rt, "web", "web-1", ""))
+	assert.Contains(t, out.String(), "Attached policy web to vm web-1")
+}
+
+func TestAttach_unknownResourceFails(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().ListFirewallPolicies(gomock.Any(), "prod-team").Return([]api.FirewallPolicy{testPolicy()}, nil)
+	mock.EXPECT().ListVMs(gomock.Any(), "prod-team").Return([]api.VM{}, nil)
+	mock.EXPECT().ListDatabases(gomock.Any(), "prod-team").Return([]api.Database{}, nil)
+
+	rt, _ := newFirewallRuntime(t, mock)
+
+	err := firewall.Attach(context.Background(), rt, "web", "nope", "")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "no VM or database")
+}
+
+func TestDetach_removesMatchingAttachment(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	attached := testPolicy()
+	attached.AttachedResources = []api.FirewallAttachment{{
+		UID:          "att-1",
+		ResourceType: "vm",
+		Resource:     api.FirewallAttachmentResource{UID: "vm-1", Name: "web-1", Slug: "web-1", Status: "running"},
+	}}
+	mock.EXPECT().ListFirewallPolicies(gomock.Any(), "prod-team").Return([]api.FirewallPolicy{attached}, nil)
+	mock.EXPECT().GetFirewallPolicy(gomock.Any(), "prod-team", "fw-1").Return(attached, nil)
+	mock.EXPECT().DetachFirewallPolicy(gomock.Any(), "prod-team", "fw-1", "att-1").Return(nil)
+
+	rt, out := newFirewallRuntime(t, mock)
+
+	require.NoError(t, firewall.Detach(context.Background(), rt, "web", "web-1", ""))
+	assert.Contains(t, out.String(), "Detached policy web from vm web-1")
+}
+
+func TestDetach_notAttachedFails(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().ListFirewallPolicies(gomock.Any(), "prod-team").Return([]api.FirewallPolicy{testPolicy()}, nil)
+	mock.EXPECT().GetFirewallPolicy(gomock.Any(), "prod-team", "fw-1").Return(testPolicy(), nil)
+
+	rt, _ := newFirewallRuntime(t, mock)
+
+	err := firewall.Detach(context.Background(), rt, "web", "web-1", "")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "no attachment")
+}

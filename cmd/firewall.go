@@ -25,6 +25,8 @@ func newFirewallCmd(rt *app.Runtime) *cobra.Command {
 
 	cmd.AddCommand(newFirewallCreateCmd(rt))
 	cmd.AddCommand(newFirewallRuleCmd(rt))
+	cmd.AddCommand(newFirewallAttachCmd(rt))
+	cmd.AddCommand(newFirewallDetachCmd(rt))
 	cmd.AddCommand(newFirewallRmCmd(rt))
 	return cmd
 }
@@ -125,5 +127,44 @@ func newFirewallRuleRmCmd(rt *app.Runtime) *cobra.Command {
 		},
 	}
 	cmd.Flags().BoolVar(&yes, "yes", false, "Skip the confirmation prompt")
+	return cmd
+}
+
+func newFirewallAttachCmd(rt *app.Runtime) *cobra.Command {
+	var resourceType string
+	cmd := &cobra.Command{
+		Use:   "attach <policy> <resource>",
+		Short: "Attach a firewall policy to a resource",
+		Long:  "Attach a firewall policy to a VM, database or deployment in the workspace. The resource is resolved by uid, name or slug; VMs are checked first, then databases. For a deployment pass --type deployment and its uid. From then on the resource only accepts traffic allowed by its attached policies.",
+		Example: `  rumpty firewall attach web web-1
+  rumpty firewall attach web my-postgres --type database`,
+		Args: cobra.ExactArgs(2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return firewall.Attach(cmd.Context(), rt, args[0], args[1], resourceType)
+		},
+	}
+	cmd.Flags().StringVar(&resourceType, "type", "", "Resource kind: vm (default), database, or deployment")
+	return cmd
+}
+
+func newFirewallDetachCmd(rt *app.Runtime) *cobra.Command {
+	var resourceType string
+	cmd := &cobra.Command{
+		Use:     "detach <policy> <resource>",
+		Short:   "Detach a firewall policy from a resource",
+		Long:    "Detach a firewall policy from the resource it is attached to, matched by the resource's uid, name or slug. If no other policy is attached, the resource is no longer filtered.",
+		Example: `  rumpty firewall detach web web-1`,
+		Args:    cobra.ExactArgs(2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return firewall.Detach(cmd.Context(), rt, args[0], args[1], resourceType)
+		},
+	}
+	cmd.Flags().StringVar(&resourceType, "type", "", "Resource kind when the reference is ambiguous: vm, database, or deployment")
 	return cmd
 }

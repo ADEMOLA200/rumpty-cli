@@ -86,6 +86,21 @@ func (mr *MockClientAPIMockRecorder) AddSSHKey(ctx, workspace, req any) *gomock.
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddSSHKey", reflect.TypeOf((*MockClientAPI)(nil).AddSSHKey), ctx, workspace, req)
 }
 
+// AttachFirewallPolicy mocks base method.
+func (m *MockClientAPI) AttachFirewallPolicy(ctx context.Context, workspace, policyUID string, req api.FirewallAttachRequest) (api.FirewallAttachResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "AttachFirewallPolicy", ctx, workspace, policyUID, req)
+	ret0, _ := ret[0].(api.FirewallAttachResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// AttachFirewallPolicy indicates an expected call of AttachFirewallPolicy.
+func (mr *MockClientAPIMockRecorder) AttachFirewallPolicy(ctx, workspace, policyUID, req any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AttachFirewallPolicy", reflect.TypeOf((*MockClientAPI)(nil).AttachFirewallPolicy), ctx, workspace, policyUID, req)
+}
+
 // AttachVolume mocks base method.
 func (m *MockClientAPI) AttachVolume(ctx context.Context, workspace, volumeUID, vmUID string) (api.VolumeOperationResult, error) {
 	m.ctrl.T.Helper()
@@ -307,6 +322,20 @@ func (mr *MockClientAPIMockRecorder) DeleteVolume(ctx, workspace, uid any) *gomo
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteVolume", reflect.TypeOf((*MockClientAPI)(nil).DeleteVolume), ctx, workspace, uid)
 }
 
+// DetachFirewallPolicy mocks base method.
+func (m *MockClientAPI) DetachFirewallPolicy(ctx context.Context, workspace, policyUID, attachmentUID string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DetachFirewallPolicy", ctx, workspace, policyUID, attachmentUID)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// DetachFirewallPolicy indicates an expected call of DetachFirewallPolicy.
+func (mr *MockClientAPIMockRecorder) DetachFirewallPolicy(ctx, workspace, policyUID, attachmentUID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DetachFirewallPolicy", reflect.TypeOf((*MockClientAPI)(nil).DetachFirewallPolicy), ctx, workspace, policyUID, attachmentUID)
+}
+
 // DetachVolume mocks base method.
 func (m *MockClientAPI) DetachVolume(ctx context.Context, workspace, volumeUID string) (api.VolumeOperationResult, error) {
 	m.ctrl.T.Helper()
@@ -335,6 +364,21 @@ func (m *MockClientAPI) ExposeVMApp(ctx context.Context, workspace, vmUID string
 func (mr *MockClientAPIMockRecorder) ExposeVMApp(ctx, workspace, vmUID, req, idempotency any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ExposeVMApp", reflect.TypeOf((*MockClientAPI)(nil).ExposeVMApp), ctx, workspace, vmUID, req, idempotency)
+}
+
+// GetFirewallPolicy mocks base method.
+func (m *MockClientAPI) GetFirewallPolicy(ctx context.Context, workspace, policyUID string) (api.FirewallPolicy, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetFirewallPolicy", ctx, workspace, policyUID)
+	ret0, _ := ret[0].(api.FirewallPolicy)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetFirewallPolicy indicates an expected call of GetFirewallPolicy.
+func (mr *MockClientAPIMockRecorder) GetFirewallPolicy(ctx, workspace, policyUID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetFirewallPolicy", reflect.TypeOf((*MockClientAPI)(nil).GetFirewallPolicy), ctx, workspace, policyUID)
 }
 
 // GetLoadBalancer mocks base method.
