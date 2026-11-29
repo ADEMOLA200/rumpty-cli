@@ -34,3 +34,25 @@ func (c *Client) ListAPIKeys(ctx context.Context) ([]APIKey, error) {
 func (c *Client) RevokeAPIKey(ctx context.Context, uid string) error {
 	return c.deleteWithOptions(ctx, "/v1/api-keys/"+url.PathEscape(uid), nil, requestOptions{})
 }
+
+// CreateAPIKeyRequest is the body for creating a personal API key.
+type CreateAPIKeyRequest struct {
+	Name          string   `json:"name"`
+	ExpiresInDays int      `json:"expires_in_days,omitempty"`
+	NeverExpires  bool     `json:"never_expires,omitempty"`
+	Scope         string   `json:"scope,omitempty"`
+	Permissions   []string `json:"permissions,omitempty"`
+}
+
+// CreateAPIKeyResult is the response for creating an API key.
+type CreateAPIKeyResult struct {
+	APIKey
+	Token string `json:"token"`
+}
+
+// CreateAPIKey creates a personal API key.
+func (c *Client) CreateAPIKey(ctx context.Context, req CreateAPIKeyRequest) (CreateAPIKeyResult, error) {
+	var data CreateAPIKeyResult
+	err := c.post(ctx, "/v1/api-keys", req, &data, requestOptions{})
+	return data, err
+}
