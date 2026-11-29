@@ -19,16 +19,33 @@ type FirewallRule struct {
 	IsDefault   bool   `json:"is_default"`
 }
 
+// FirewallAttachmentResource is the short description of a resource a
+// firewall policy is attached to.
+type FirewallAttachmentResource struct {
+	UID    string `json:"uid"`
+	Name   string `json:"name"`
+	Slug   string `json:"slug"`
+	Status string `json:"status"`
+}
+
+// FirewallAttachment is one attachment of a firewall policy to a resource.
+type FirewallAttachment struct {
+	UID          string                     `json:"uid"`
+	ResourceType string                     `json:"resource_type"`
+	Resource     FirewallAttachmentResource `json:"resource"`
+}
+
 // FirewallPolicy is a firewall policy in a workspace.
 type FirewallPolicy struct {
-	UID         string         `json:"uid"`
-	Name        string         `json:"name"`
-	Slug        string         `json:"slug"`
-	Description string         `json:"description,omitempty"`
-	IsDefault   bool           `json:"is_default"`
-	Rules       []FirewallRule `json:"rules,omitempty"`
-	CreatedAt   string         `json:"created_at,omitempty"`
-	UpdatedAt   string         `json:"updated_at,omitempty"`
+	UID               string               `json:"uid"`
+	Name              string               `json:"name"`
+	Slug              string               `json:"slug"`
+	Description       string               `json:"description,omitempty"`
+	IsDefault         bool                 `json:"is_default"`
+	Rules             []FirewallRule       `json:"rules,omitempty"`
+	AttachedResources []FirewallAttachment `json:"attached_resources,omitempty"`
+	CreatedAt         string               `json:"created_at,omitempty"`
+	UpdatedAt         string               `json:"updated_at,omitempty"`
 }
 
 // CreateFirewallPolicyRequest is the body for creating a firewall policy.
@@ -93,4 +110,40 @@ func (c *Client) AddFirewallRule(ctx context.Context, workspace, policyUID strin
 func (c *Client) DeleteFirewallRule(ctx context.Context, workspace, policyUID, ruleUID string) error {
 	return c.deleteWithOptions(ctx, fmt.Sprintf("/v1/firewall-policies/%s/rules/%s",
 		url.PathEscape(policyUID), url.PathEscape(ruleUID)), nil, workspaceRequestOptions(workspace, ""))
+}
+
+// FirewallAttachRequest is the body for attaching a firewall policy to a
+// resource.
+type FirewallAttachRequest struct {
+	ResourceType string `json:"resource_type"`
+	ResourceUID  string `json:"resource_uid"`
+}
+
+// FirewallAttachResult is the response for attaching a firewall policy.
+type FirewallAttachResult struct {
+	FirewallAttachment
+	OperationID string `json:"operation_id"`
+}
+
+// GetFirewallPolicy returns one firewall policy with its rules and
+// attachments.
+func (c *Client) GetFirewallPolicy(ctx context.Context, workspace, policyUID string) (FirewallPolicy, error) {
+	var data FirewallPolicy
+	err := c.getWithOptions(ctx, "/v1/firewall-policies/"+url.PathEscape(policyUID), &data, workspaceRequestOptions(workspace, ""))
+	return data, err
+}
+
+// AttachFirewallPolicy attaches a firewall policy to a VM, database or
+// deployment.
+func (c *Client) AttachFirewallPolicy(ctx context.Context, workspace, policyUID string, req FirewallAttachRequest) (FirewallAttachResult, error) {
+	var data FirewallAttachResult
+	err := c.post(ctx, fmt.Sprintf("/v1/firewall-policies/%s/attachments", url.PathEscape(policyUID)),
+		req, &data, workspaceRequestOptions(workspace, ""))
+	return data, err
+}
+
+// DetachFirewallPolicy removes one attachment of a firewall policy.
+func (c *Client) DetachFirewallPolicy(ctx context.Context, workspace, policyUID, attachmentUID string) error {
+	return c.deleteWithOptions(ctx, fmt.Sprintf("/v1/firewall-policies/%s/attachments/%s",
+		url.PathEscape(policyUID), url.PathEscape(attachmentUID)), nil, workspaceRequestOptions(workspace, ""))
 }

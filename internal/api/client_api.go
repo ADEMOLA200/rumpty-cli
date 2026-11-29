@@ -46,6 +46,9 @@ type ClientAPI interface {
 	DeleteFirewallPolicy(ctx context.Context, workspace, uid string) error
 	AddFirewallRule(ctx context.Context, workspace, policyUID string, req *AddFirewallRuleRequest) (FirewallRuleResult, error)
 	DeleteFirewallRule(ctx context.Context, workspace, policyUID, ruleUID string) error
+	GetFirewallPolicy(ctx context.Context, workspace, policyUID string) (FirewallPolicy, error)
+	AttachFirewallPolicy(ctx context.Context, workspace, policyUID string, req FirewallAttachRequest) (FirewallAttachResult, error)
+	DetachFirewallPolicy(ctx context.Context, workspace, policyUID, attachmentUID string) error
 	ListVolumes(ctx context.Context, workspace string) ([]Volume, error)
 	CreateVolume(ctx context.Context, workspace string, req CreateVolumeRequest) (VolumeOperationResult, error)
 	DeleteVolume(ctx context.Context, workspace, uid string) (VolumeOperationResult, error)
