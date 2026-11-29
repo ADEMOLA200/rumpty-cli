@@ -146,6 +146,20 @@ func (mr *MockClientAPIMockRecorder) DeleteLoadBalancer(ctx, workspace, uid, ide
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteLoadBalancer", reflect.TypeOf((*MockClientAPI)(nil).DeleteLoadBalancer), ctx, workspace, uid, idempotency)
 }
 
+// DeleteSSHKey mocks base method.
+func (m *MockClientAPI) DeleteSSHKey(ctx context.Context, workspace, uid string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteSSHKey", ctx, workspace, uid)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// DeleteSSHKey indicates an expected call of DeleteSSHKey.
+func (mr *MockClientAPIMockRecorder) DeleteSSHKey(ctx, workspace, uid any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteSSHKey", reflect.TypeOf((*MockClientAPI)(nil).DeleteSSHKey), ctx, workspace, uid)
+}
+
 // DeleteVM mocks base method.
 func (m *MockClientAPI) DeleteVM(ctx context.Context, workspace, vmUID, idempotency string) (api.VMOperationResult, error) {
 	m.ctrl.T.Helper()
@@ -294,6 +308,21 @@ func (m *MockClientAPI) ListLoadBalancers(ctx context.Context, workspace string)
 func (mr *MockClientAPIMockRecorder) ListLoadBalancers(ctx, workspace any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListLoadBalancers", reflect.TypeOf((*MockClientAPI)(nil).ListLoadBalancers), ctx, workspace)
+}
+
+// ListSSHKeys mocks base method.
+func (m *MockClientAPI) ListSSHKeys(ctx context.Context, workspace string) ([]api.SSHKey, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListSSHKeys", ctx, workspace)
+	ret0, _ := ret[0].([]api.SSHKey)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListSSHKeys indicates an expected call of ListSSHKeys.
+func (mr *MockClientAPIMockRecorder) ListSSHKeys(ctx, workspace any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListSSHKeys", reflect.TypeOf((*MockClientAPI)(nil).ListSSHKeys), ctx, workspace)
 }
 
 // ListVMApps mocks base method.
