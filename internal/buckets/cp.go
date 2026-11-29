@@ -14,9 +14,7 @@ import (
 	"github.com/cloverworks-hq/rumpty-cli/internal/term"
 )
 
-// Cp downloads one object from a bucket to a local file. The source is
-// "<bucket>/<key>"; in a private bucket the download goes through a
-// presigned read URL.
+// Cp downloads one object from a bucket to a local file.
 func Cp(ctx context.Context, rt *app.Runtime, source, localPath string) error {
 	w := errOut(rt)
 	workspace := strings.TrimSpace(rt.Config.Workspace)
@@ -36,7 +34,7 @@ func Cp(ctx context.Context, rt *app.Runtime, source, localPath string) error {
 	if err != nil {
 		return err
 	}
-	target, err := findObject(objects, key, bucket.Name)
+	target, err := findObject(relativeKeys(objects, bucket.KeyPrefix), trimKeyPrefix(key, bucket.KeyPrefix), bucket.Name)
 	if err != nil {
 		return err
 	}
@@ -86,9 +84,6 @@ func downloadFile(ctx context.Context, readURL, localPath string) (int64, error)
 			return 0, err
 		}
 	}
-	// Download to a temporary file next to the destination and rename it
-	// into place only after the whole body arrived, so a failed download
-	// never destroys the previous copy of the file.
 	tmp, err := os.CreateTemp(dir, "."+filepath.Base(localPath)+".tmp")
 	if err != nil {
 		return 0, err

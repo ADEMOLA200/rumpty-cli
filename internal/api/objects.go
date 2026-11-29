@@ -40,17 +40,14 @@ func (c *Client) DeleteBucketObject(ctx context.Context, workspace, objectUID st
 	return c.deleteWithOptions(ctx, "/v1/asset-objects/"+url.PathEscape(objectUID), nil, workspaceRequestOptions(workspace, ""))
 }
 
-// ObjectReadURLResult is the response for creating an object read URL. For
-// a public bucket the permanent public URL is returned, is_signed is false
-// and expires_at is omitted.
+// ObjectReadURLResult is the response for creating an object read URL.
 type ObjectReadURLResult struct {
 	ReadURL   string `json:"read_url"`
 	ExpiresAt string `json:"expires_at,omitempty"`
 	IsSigned  bool   `json:"is_signed"`
 }
 
-// CreateObjectReadURL returns a URL to download one ready object. In a
-// private bucket the URL is presigned and works until expires_at.
+// CreateObjectReadURL returns a URL to download one ready object.
 func (c *Client) CreateObjectReadURL(ctx context.Context, workspace, objectUID string) (ObjectReadURLResult, error) {
 	var data ObjectReadURLResult
 	err := c.post(ctx, "/v1/asset-objects/"+url.PathEscape(objectUID)+"/read-url",

@@ -229,3 +229,21 @@ func TestCp_unknownKeyFails(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "no object")
 }
+
+func TestCp_downloadMatchesKeyRelativeToBucket(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, "hello bucket")
+	}))
+	defer srv.Close()
+
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().ListAssetBuckets(gomock.Any(), "prod-team").Return([]api.AssetBucket{prodBucket()}, nil)
+	mock.EXPECT().ListBucketObjects(gomock.Any(), "prod-team", "bkt-1").Return([]api.AssetObject{prodObject()}, nil)
+	mock.EXPECT().CreateObjectReadURL(gomock.Any(), "prod-team", "obj-1").Return(api.ObjectReadURLResult{ReadURL: srv.URL + "/file"}, nil)
+
+	rt, out := newObjectsRuntime(t, mock)
+	path := filepath.Join(t.TempDir(), "report.pdf")
+	require.NoError(t, buckets.Cp(context.Background(), rt, "assets/reports/2026/report-ab12cd.pdf", path))
+	assert.Contains(t, out.String(), "Downloaded reports/2026/report-ab12cd.pdf")
+}
