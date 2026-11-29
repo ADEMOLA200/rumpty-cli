@@ -251,6 +251,21 @@ func (mr *MockClientAPIMockRecorder) ListDatabases(ctx, workspace any) *gomock.C
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListDatabases", reflect.TypeOf((*MockClientAPI)(nil).ListDatabases), ctx, workspace)
 }
 
+// ListInvitations mocks base method.
+func (m *MockClientAPI) ListInvitations(ctx context.Context, workspaceUID, workspaceSlug string) ([]api.WorkspaceInvitation, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListInvitations", ctx, workspaceUID, workspaceSlug)
+	ret0, _ := ret[0].([]api.WorkspaceInvitation)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListInvitations indicates an expected call of ListInvitations.
+func (mr *MockClientAPIMockRecorder) ListInvitations(ctx, workspaceUID, workspaceSlug any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListInvitations", reflect.TypeOf((*MockClientAPI)(nil).ListInvitations), ctx, workspaceUID, workspaceSlug)
+}
+
 // ListInvoices mocks base method.
 func (m *MockClientAPI) ListInvoices(ctx context.Context) ([]api.Invoice, error) {
 	m.ctrl.T.Helper()
@@ -426,6 +441,21 @@ func (m *MockClientAPI) RevokeAssetAccessKey(ctx context.Context, workspace, key
 func (mr *MockClientAPIMockRecorder) RevokeAssetAccessKey(ctx, workspace, keyUID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RevokeAssetAccessKey", reflect.TypeOf((*MockClientAPI)(nil).RevokeAssetAccessKey), ctx, workspace, keyUID)
+}
+
+// RevokeInvitation mocks base method.
+func (m *MockClientAPI) RevokeInvitation(ctx context.Context, workspaceUID, workspaceSlug, invitationUID string) (api.WorkspaceInvitation, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RevokeInvitation", ctx, workspaceUID, workspaceSlug, invitationUID)
+	ret0, _ := ret[0].(api.WorkspaceInvitation)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RevokeInvitation indicates an expected call of RevokeInvitation.
+func (mr *MockClientAPIMockRecorder) RevokeInvitation(ctx, workspaceUID, workspaceSlug, invitationUID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RevokeInvitation", reflect.TypeOf((*MockClientAPI)(nil).RevokeInvitation), ctx, workspaceUID, workspaceSlug, invitationUID)
 }
 
 // StartDevice mocks base method.
