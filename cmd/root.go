@@ -92,6 +92,7 @@ func NewRoot(rt *app.Runtime) *cobra.Command {
 		newBillingCmd(rt),
 		newDBCmd(rt),
 		newSSHKeyCmd(rt),
+		newAPIKeyCmd(rt),
 	)
 
 	defaultHelp := cmd.HelpFunc()
