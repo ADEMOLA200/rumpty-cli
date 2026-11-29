@@ -28,6 +28,8 @@ func newVolumeCmd(rt *app.Runtime) *cobra.Command {
 
 	cmd.AddCommand(newVolumeCreateCmd(rt))
 	cmd.AddCommand(newVolumeRmCmd(rt))
+	cmd.AddCommand(newVolumeAttachCmd(rt))
+	cmd.AddCommand(newVolumeDetachCmd(rt))
 	return cmd
 }
 
@@ -74,5 +76,39 @@ func newVolumeRmCmd(rt *app.Runtime) *cobra.Command {
 		},
 	}
 	cmd.Flags().BoolVar(&yes, "yes", false, "Skip the confirmation prompt")
+	return cmd
+}
+
+func newVolumeAttachCmd(rt *app.Runtime) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:     "attach <volume> <vm>",
+		Short:   "Attach a volume to a VM",
+		Long:    "Attach an available volume to a running VM in the same zone. On its first attach the volume is formatted with its filesystem and mounted under /mnt/rumpty/.",
+		Example: `  rumpty volume attach data web-1`,
+		Args:    cobra.ExactArgs(2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return volume.Attach(cmd.Context(), rt, args[0], args[1])
+		},
+	}
+	return cmd
+}
+
+func newVolumeDetachCmd(rt *app.Runtime) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:     "detach <volume>",
+		Short:   "Detach a volume from its VM",
+		Long:    "Detach an in-use volume from its VM. Its data is kept. Unmount the filesystem inside the VM first to avoid losing unwritten data.",
+		Example: `  rumpty volume detach data`,
+		Args:    cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return volume.Detach(cmd.Context(), rt, args[0])
+		},
+	}
 	return cmd
 }

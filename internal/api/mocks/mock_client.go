@@ -71,6 +71,21 @@ func (mr *MockClientAPIMockRecorder) AddSSHKey(ctx, workspace, req any) *gomock.
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddSSHKey", reflect.TypeOf((*MockClientAPI)(nil).AddSSHKey), ctx, workspace, req)
 }
 
+// AttachVolume mocks base method.
+func (m *MockClientAPI) AttachVolume(ctx context.Context, workspace, volumeUID, vmUID string) (api.VolumeOperationResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "AttachVolume", ctx, workspace, volumeUID, vmUID)
+	ret0, _ := ret[0].(api.VolumeOperationResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// AttachVolume indicates an expected call of AttachVolume.
+func (mr *MockClientAPIMockRecorder) AttachVolume(ctx, workspace, volumeUID, vmUID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AttachVolume", reflect.TypeOf((*MockClientAPI)(nil).AttachVolume), ctx, workspace, volumeUID, vmUID)
+}
+
 // CreateAssetAccessKey mocks base method.
 func (m *MockClientAPI) CreateAssetAccessKey(ctx context.Context, workspace, bucketUID string, req api.CreateAssetAccessKeyRequest) (api.CreateAssetAccessKeyResult, error) {
 	m.ctrl.T.Helper()
@@ -261,6 +276,21 @@ func (m *MockClientAPI) DeleteVolume(ctx context.Context, workspace, uid string)
 func (mr *MockClientAPIMockRecorder) DeleteVolume(ctx, workspace, uid any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteVolume", reflect.TypeOf((*MockClientAPI)(nil).DeleteVolume), ctx, workspace, uid)
+}
+
+// DetachVolume mocks base method.
+func (m *MockClientAPI) DetachVolume(ctx context.Context, workspace, volumeUID string) (api.VolumeOperationResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DetachVolume", ctx, workspace, volumeUID)
+	ret0, _ := ret[0].(api.VolumeOperationResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DetachVolume indicates an expected call of DetachVolume.
+func (mr *MockClientAPIMockRecorder) DetachVolume(ctx, workspace, volumeUID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DetachVolume", reflect.TypeOf((*MockClientAPI)(nil).DetachVolume), ctx, workspace, volumeUID)
 }
 
 // ExposeVMApp mocks base method.

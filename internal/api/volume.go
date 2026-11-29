@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"net/url"
 )
 
@@ -59,5 +60,21 @@ func (c *Client) CreateVolume(ctx context.Context, workspace string, req CreateV
 func (c *Client) DeleteVolume(ctx context.Context, workspace, uid string) (VolumeOperationResult, error) {
 	var data VolumeOperationResult
 	err := c.deleteWithOptions(ctx, "/v1/volumes/"+url.PathEscape(uid), &data, workspaceRequestOptions(workspace, NewIdempotencyKey()))
+	return data, err
+}
+
+// AttachVolume queues attaching an available volume to a VM.
+func (c *Client) AttachVolume(ctx context.Context, workspace, volumeUID, vmUID string) (VolumeOperationResult, error) {
+	var data VolumeOperationResult
+	err := c.post(ctx, fmt.Sprintf("/v1/volumes/%s/attach", url.PathEscape(volumeUID)),
+		map[string]string{"vm_uid": vmUID}, &data, workspaceRequestOptions(workspace, NewIdempotencyKey()))
+	return data, err
+}
+
+// DetachVolume queues detaching an in-use volume from its VM.
+func (c *Client) DetachVolume(ctx context.Context, workspace, volumeUID string) (VolumeOperationResult, error) {
+	var data VolumeOperationResult
+	err := c.post(ctx, fmt.Sprintf("/v1/volumes/%s/detach", url.PathEscape(volumeUID)),
+		nil, &data, workspaceRequestOptions(workspace, NewIdempotencyKey()))
 	return data, err
 }
