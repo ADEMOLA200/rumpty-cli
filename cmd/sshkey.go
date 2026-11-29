@@ -32,7 +32,7 @@ func newSSHKeyListCmd(rt *app.Runtime) *cobra.Command {
 	var output string
 	cmd := &cobra.Command{
 		Use:     "ls",
-		Short:   "List SSH public keys available in the workspace",
+		Short:   "List the SSH public keys on your account",
 		Example: "  rumpty ssh-key ls --ws acme -o json",
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {

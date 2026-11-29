@@ -11,7 +11,7 @@ import (
 
 func List(ctx context.Context, rt *app.Runtime, format term.OutputFormat) error {
 	workspace := strings.TrimSpace(rt.Config.Workspace)
-	spin := term.StartLoading(errOut(rt), "Loading SSH keys in "+workspace)
+	spin := term.StartLoading(errOut(rt), "Loading SSH keys")
 	keys, err := rt.API().ListSSHKeys(ctx, workspace)
 	spin.Stop()
 	if err != nil {
@@ -23,7 +23,7 @@ func List(ctx context.Context, rt *app.Runtime, format term.OutputFormat) error 
 		return term.WriteJSON(w, keys)
 	}
 	if len(keys) == 0 {
-		_, err := fmt.Fprintf(w, "No SSH keys in %s.\n", workspace)
+		_, err := fmt.Fprintln(w, "No SSH keys on your account yet. Run rumpty ssh-key add to add one.")
 		return err
 	}
 
