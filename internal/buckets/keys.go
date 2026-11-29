@@ -132,6 +132,9 @@ func RevokeKey(ctx context.Context, rt *app.Runtime, bucketRef, keyRef string, y
 	}
 
 	if !yes {
+		if !rt.Streams.InputIsTerminal() {
+			return fmt.Errorf("refusing to revoke access key %s without confirmation; pass --yes to skip the prompt", target.Name)
+		}
 		confirmed, err := term.Confirm(rt.Streams.In, w,
 			fmt.Sprintf("Revoke access key %s on %s? Anything still using it loses access immediately", target.Name, bucket.Name))
 		if err != nil {

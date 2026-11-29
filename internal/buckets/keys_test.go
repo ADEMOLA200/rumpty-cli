@@ -2,6 +2,7 @@ package buckets_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -126,4 +127,18 @@ func TestRevokeKey_notFound(t *testing.T) {
 	err := buckets.RevokeKey(context.Background(), rt, "assets", "missing", true)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "not found")
+}
+
+func TestRevokeKey_refusesWithoutConfirmationWhenNotInteractive(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().ListAssetBuckets(gomock.Any(), "prod-team").Return([]api.AssetBucket{testBucket()}, nil)
+	mock.EXPECT().ListAssetAccessKeys(gomock.Any(), "prod-team", "bkt-1").Return([]api.AssetAccessKey{testKey()}, nil)
+
+	rt, _ := newObjectsRuntime(t, mock)
+	rt.Streams.In = strings.NewReader("y\n")
+
+	err := buckets.RevokeKey(context.Background(), rt, "assets", "deploy", false)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "pass --yes")
 }
