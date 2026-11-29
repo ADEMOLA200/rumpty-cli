@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"io"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -87,4 +89,50 @@ func TestRm_refusesWithoutConfirmationWhenNotInteractive(t *testing.T) {
 	err := kubernetes.Rm(context.Background(), rt, "staging", false)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "--yes")
+}
+
+func TestKubeconfig_writesFileWith0600(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().ListClusters(gomock.Any(), "prod-team").Return([]api.Cluster{{UID: "cl-1", Name: "staging", Slug: "staging", Status: "running"}}, nil)
+	mock.EXPECT().GetCluster(gomock.Any(), "prod-team", "cl-1").Return(api.Cluster{UID: "cl-1", Name: "staging", Slug: "staging", Status: "running", Kubeconfig: "apiVersion: v1"}, nil)
+
+	rt, out := newK8sRuntime(t, mock)
+	dir := t.TempDir()
+	path := filepath.Join(dir, "kc.yaml")
+
+	require.NoError(t, kubernetes.Kubeconfig(context.Background(), rt, "staging", path, false))
+	assert.Contains(t, out.String(), "Wrote the kubeconfig for staging to "+path)
+	info, err := os.Stat(path)
+	require.NoError(t, err)
+	assert.Zero(t, info.Mode().Perm()&0o077, "file should be readable only by the owner")
+	data, err := os.ReadFile(path)
+	require.NoError(t, err)
+	assert.Equal(t, "apiVersion: v1", string(data))
+}
+
+func TestKubeconfig_restrictedRoleFails(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().ListClusters(gomock.Any(), "prod-team").Return([]api.Cluster{{UID: "cl-1", Name: "staging", Slug: "staging", Status: "running"}}, nil)
+	mock.EXPECT().GetCluster(gomock.Any(), "prod-team", "cl-1").Return(api.Cluster{UID: "cl-1", Name: "staging", Slug: "staging", Status: "running", KubeconfigRestricted: true}, nil)
+
+	rt, _ := newK8sRuntime(t, mock)
+
+	err := kubernetes.Kubeconfig(context.Background(), rt, "staging", "", false)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "cannot read the kubeconfig")
+}
+
+func TestKubeconfig_notReadyFails(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().ListClusters(gomock.Any(), "prod-team").Return([]api.Cluster{{UID: "cl-1", Name: "staging", Slug: "staging", Status: "running"}}, nil)
+	mock.EXPECT().GetCluster(gomock.Any(), "prod-team", "cl-1").Return(api.Cluster{UID: "cl-1", Name: "staging", Slug: "staging", Status: "running"}, nil)
+
+	rt, _ := newK8sRuntime(t, mock)
+
+	err := kubernetes.Kubeconfig(context.Background(), rt, "staging", "", false)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "not ready yet")
 }

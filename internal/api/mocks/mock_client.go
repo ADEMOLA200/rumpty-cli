@@ -366,6 +366,21 @@ func (mr *MockClientAPIMockRecorder) ExposeVMApp(ctx, workspace, vmUID, req, ide
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ExposeVMApp", reflect.TypeOf((*MockClientAPI)(nil).ExposeVMApp), ctx, workspace, vmUID, req, idempotency)
 }
 
+// GetCluster mocks base method.
+func (m *MockClientAPI) GetCluster(ctx context.Context, workspace, uid string) (api.Cluster, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetCluster", ctx, workspace, uid)
+	ret0, _ := ret[0].(api.Cluster)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetCluster indicates an expected call of GetCluster.
+func (mr *MockClientAPIMockRecorder) GetCluster(ctx, workspace, uid any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCluster", reflect.TypeOf((*MockClientAPI)(nil).GetCluster), ctx, workspace, uid)
+}
+
 // GetFirewallPolicy mocks base method.
 func (m *MockClientAPI) GetFirewallPolicy(ctx context.Context, workspace, policyUID string) (api.FirewallPolicy, error) {
 	m.ctrl.T.Helper()
