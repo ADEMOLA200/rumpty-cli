@@ -101,6 +101,21 @@ func (mr *MockClientAPIMockRecorder) CreateAssetBucket(ctx, workspace, req, idem
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAssetBucket", reflect.TypeOf((*MockClientAPI)(nil).CreateAssetBucket), ctx, workspace, req, idempotency)
 }
 
+// CreateFirewallPolicy mocks base method.
+func (m *MockClientAPI) CreateFirewallPolicy(ctx context.Context, workspace string, req api.CreateFirewallPolicyRequest) (api.FirewallPolicy, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateFirewallPolicy", ctx, workspace, req)
+	ret0, _ := ret[0].(api.FirewallPolicy)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateFirewallPolicy indicates an expected call of CreateFirewallPolicy.
+func (mr *MockClientAPIMockRecorder) CreateFirewallPolicy(ctx, workspace, req any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateFirewallPolicy", reflect.TypeOf((*MockClientAPI)(nil).CreateFirewallPolicy), ctx, workspace, req)
+}
+
 // CreateLoadBalancer mocks base method.
 func (m *MockClientAPI) CreateLoadBalancer(ctx context.Context, workspace string, req *api.CreateLoadBalancerRequest, idempotency string) (api.LoadBalancerOperationResult, error) {
 	m.ctrl.T.Helper()
@@ -143,6 +158,20 @@ func (m *MockClientAPI) DeleteDatabase(ctx context.Context, workspace, dbUID, id
 func (mr *MockClientAPIMockRecorder) DeleteDatabase(ctx, workspace, dbUID, idempotency any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteDatabase", reflect.TypeOf((*MockClientAPI)(nil).DeleteDatabase), ctx, workspace, dbUID, idempotency)
+}
+
+// DeleteFirewallPolicy mocks base method.
+func (m *MockClientAPI) DeleteFirewallPolicy(ctx context.Context, workspace, uid string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteFirewallPolicy", ctx, workspace, uid)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// DeleteFirewallPolicy indicates an expected call of DeleteFirewallPolicy.
+func (mr *MockClientAPIMockRecorder) DeleteFirewallPolicy(ctx, workspace, uid any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteFirewallPolicy", reflect.TypeOf((*MockClientAPI)(nil).DeleteFirewallPolicy), ctx, workspace, uid)
 }
 
 // DeleteLoadBalancer mocks base method.
@@ -307,6 +336,21 @@ func (m *MockClientAPI) ListDatabases(ctx context.Context, workspace string) ([]
 func (mr *MockClientAPIMockRecorder) ListDatabases(ctx, workspace any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListDatabases", reflect.TypeOf((*MockClientAPI)(nil).ListDatabases), ctx, workspace)
+}
+
+// ListFirewallPolicies mocks base method.
+func (m *MockClientAPI) ListFirewallPolicies(ctx context.Context, workspace string) ([]api.FirewallPolicy, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListFirewallPolicies", ctx, workspace)
+	ret0, _ := ret[0].([]api.FirewallPolicy)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListFirewallPolicies indicates an expected call of ListFirewallPolicies.
+func (mr *MockClientAPIMockRecorder) ListFirewallPolicies(ctx, workspace any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListFirewallPolicies", reflect.TypeOf((*MockClientAPI)(nil).ListFirewallPolicies), ctx, workspace)
 }
 
 // ListInvitations mocks base method.
