@@ -40,7 +40,7 @@ func TestKubeconfig_replacesExistingFileWithPrivatePermissions(t *testing.T) {
 		Streams:   term.Streams{Out: &bytes.Buffer{}, ErrOut: io.Discard},
 		APIClient: mock,
 	}
-	require.NoError(t, Kubeconfig(context.Background(), rt, "prod", path))
+	require.NoError(t, Kubeconfig(context.Background(), rt, "prod", path, true))
 
 	info, err := os.Stat(path)
 	require.NoError(t, err)
@@ -48,4 +48,27 @@ func TestKubeconfig_replacesExistingFileWithPrivatePermissions(t *testing.T) {
 	data, err := os.ReadFile(path)
 	require.NoError(t, err)
 	assert.Equal(t, "apiVersion: v1", string(data))
+}
+
+func TestKubeconfig_refusesToReplaceExistingFileWithoutForce(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().ListClusters(gomock.Any(), "").Return([]api.Cluster{{UID: "c-1", Name: "prod", Slug: "prod"}}, nil)
+	mock.EXPECT().GetCluster(gomock.Any(), "", "c-1").Return(api.Cluster{UID: "c-1", Name: "prod", Slug: "prod", Kubeconfig: "apiVersion: v1"}, nil)
+
+	t.Chdir(t.TempDir())
+	path := "config"
+	require.NoError(t, os.WriteFile(path, []byte("my other clusters"), 0o600))
+
+	rt := &app.Runtime{
+		Config:    &config.Config{Token: "tok"},
+		Streams:   term.Streams{Out: &bytes.Buffer{}, ErrOut: io.Discard},
+		APIClient: mock,
+	}
+	err := Kubeconfig(context.Background(), rt, "prod", path, false)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "--force")
+	data, err := os.ReadFile(path)
+	require.NoError(t, err)
+	assert.Equal(t, "my other clusters", string(data))
 }

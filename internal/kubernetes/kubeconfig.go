@@ -11,10 +11,8 @@ import (
 	"github.com/cloverworks-hq/rumpty-cli/internal/term"
 )
 
-// Kubeconfig writes a cluster's kubeconfig so kubectl can use it. The
-// default file is <cluster-slug>-kubeconfig.yaml in the current directory,
-// and the file is written with 0600 permissions.
-func Kubeconfig(ctx context.Context, rt *app.Runtime, ref, output string) error {
+// Kubeconfig writes a cluster's kubeconfig so kubectl can use it.
+func Kubeconfig(ctx context.Context, rt *app.Runtime, ref, output string, force bool) error {
 	w := errOut(rt)
 	workspace := strings.TrimSpace(rt.Config.Workspace)
 
@@ -45,6 +43,11 @@ func Kubeconfig(ctx context.Context, rt *app.Runtime, ref, output string) error 
 	path := strings.TrimSpace(output)
 	if path == "" {
 		path = fmt.Sprintf("%s-kubeconfig.yaml", cluster.Slug)
+	}
+	if !force {
+		if _, err := os.Stat(path); err == nil {
+			return fmt.Errorf("%s already exists; pass --force to replace it, or --output to write somewhere else", path)
+		}
 	}
 	if err := writeKubeconfigFile(path, []byte(cluster.Kubeconfig)); err != nil {
 		return err

@@ -101,7 +101,7 @@ func TestKubeconfig_writesFileWith0600(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "kc.yaml")
 
-	require.NoError(t, kubernetes.Kubeconfig(context.Background(), rt, "staging", path))
+	require.NoError(t, kubernetes.Kubeconfig(context.Background(), rt, "staging", path, false))
 	assert.Contains(t, out.String(), "Wrote the kubeconfig for staging to "+path)
 	info, err := os.Stat(path)
 	require.NoError(t, err)
@@ -119,7 +119,7 @@ func TestKubeconfig_restrictedRoleFails(t *testing.T) {
 
 	rt, _ := newK8sRuntime(t, mock)
 
-	err := kubernetes.Kubeconfig(context.Background(), rt, "staging", "")
+	err := kubernetes.Kubeconfig(context.Background(), rt, "staging", "", false)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "cannot read the kubeconfig")
 }
@@ -132,7 +132,7 @@ func TestKubeconfig_notReadyFails(t *testing.T) {
 
 	rt, _ := newK8sRuntime(t, mock)
 
-	err := kubernetes.Kubeconfig(context.Background(), rt, "staging", "")
+	err := kubernetes.Kubeconfig(context.Background(), rt, "staging", "", false)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "not ready yet")
 }

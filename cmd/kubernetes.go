@@ -48,10 +48,11 @@ func newK8sRmCmd(rt *app.Runtime) *cobra.Command {
 
 func newK8sKubeconfigCmd(rt *app.Runtime) *cobra.Command {
 	var output string
+	var force bool
 	cmd := &cobra.Command{
 		Use:   "kubeconfig <name|uid> [--output path]",
 		Short: "Write a cluster's kubeconfig for kubectl",
-		Long:  "Write a cluster's kubeconfig to a file so kubectl can use it. The default file is <cluster>-kubeconfig.yaml in the current directory, written with 0600 permissions. Viewers cannot read a cluster's kubeconfig.",
+		Long:  "Write a cluster's kubeconfig to a file so kubectl can use it. The default file is <cluster>-kubeconfig.yaml in the current directory, written with 0600 permissions. An existing file is only replaced with --force. Viewers cannot read a cluster's kubeconfig.",
 		Example: `  rumpty k8s kubeconfig staging
   rumpty k8s kubeconfig staging --output ~/.kube/rumpty-staging.yaml`,
 		Args: cobra.ExactArgs(1),
@@ -59,9 +60,10 @@ func newK8sKubeconfigCmd(rt *app.Runtime) *cobra.Command {
 			if err := rt.Config.ValidateForSSH(); err != nil {
 				return config.NewUsageError("%v", err)
 			}
-			return kubernetes.Kubeconfig(cmd.Context(), rt, args[0], output)
+			return kubernetes.Kubeconfig(cmd.Context(), rt, args[0], output, force)
 		},
 	}
 	cmd.Flags().StringVar(&output, "output", "", "Where to write the kubeconfig (default <cluster>-kubeconfig.yaml)")
+	cmd.Flags().BoolVar(&force, "force", false, "Replace the output file if it already exists")
 	return cmd
 }
