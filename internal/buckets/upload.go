@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"mime"
 	"net/http"
 	"os"
 	"path"
@@ -16,15 +15,12 @@ import (
 	"github.com/cloverworks-hq/rumpty-cli/internal/term"
 )
 
-// Upload sends one local file to a bucket. The destination is
-// "<bucket>/<key>"; the API appends a short unique suffix to the key, so
-// the exact key cannot be requested. The final key is printed when the
-// upload completes.
+// Upload sends one local file to a bucket.
 func Upload(ctx context.Context, rt *app.Runtime, localPath, dest string) error {
 	w := errOut(rt)
 	workspace := strings.TrimSpace(rt.Config.Workspace)
 
-	bucketRef, key, err := splitObjectRef(dest)
+	bucketRef, key, err := splitUploadDest(dest)
 	if err != nil {
 		return err
 	}
@@ -47,9 +43,16 @@ func Upload(ctx context.Context, rt *app.Runtime, localPath, dest string) error 
 	defer file.Close()
 
 	filename, prefix := splitUploadKey(key, filepath.Base(localPath))
-	contentType := uploadContentType(localPath, filename)
+	if path.Ext(filename) == "" {
+		filename += path.Ext(filepath.Base(localPath))
+	}
+	ext := strings.ToLower(path.Ext(filename))
+	contentType := "text/plain"
+	if ext != "" {
+		contentType = uploadTypes[ext]
+	}
 	if contentType == "" {
-		return fmt.Errorf("cannot determine a supported content type for %s", localPath)
+		return fmt.Errorf("buckets don't accept %s files; supported: pdf, docx, images (png, jpg, gif, svg, webp), video (mp4, mov, webm, mkv, avi, m3u8, ts), csv, html, markdown and text", ext)
 	}
 
 	spin := term.StartLoading(w, "Reserving the upload")
@@ -93,8 +96,18 @@ func Upload(ctx context.Context, rt *app.Runtime, localPath, dest string) error 
 	}
 
 	out := rt.Streams.Out
-	fmt.Fprintln(out, term.Success(out, fmt.Sprintf("Uploaded %s (%s) to %s", localPath, humanBytes(object.SizeBytes), object.Key)))
+	fmt.Fprintln(out, term.Success(out, fmt.Sprintf("Uploaded %s (%s) to %s", localPath, humanBytes(object.SizeBytes), relativeKeys([]api.AssetObject{object}, bucket.KeyPrefix)[0].Key)))
 	return nil
+}
+
+// splitUploadDest splits "<bucket>/<key>" like splitObjectRef, but also
+// accepts "<bucket>/" or "<bucket>" to upload to the top of the bucket.
+func splitUploadDest(dest string) (string, string, error) {
+	bucket, key, _ := strings.Cut(strings.TrimSpace(dest), "/")
+	if strings.TrimSpace(bucket) == "" {
+		return "", "", fmt.Errorf("destination must look like <bucket>/<key> or <bucket>/, got %q", dest)
+	}
+	return bucket, key, nil
 }
 
 // splitUploadKey turns the requested "<bucket>/<key>" into the API's
@@ -106,10 +119,6 @@ func splitUploadKey(key, fallback string) (string, string) {
 		return fallback, ""
 	}
 	if strings.HasSuffix(key, "/") {
-		// A directory destination: the whole path is the prefix and the
-		// filename comes from the source file, so
-		// `rumpty bucket cp ./report.pdf assets/reports/` uploads
-		// report.pdf under reports/.
 		return fallback, strings.TrimSuffix(key, "/")
 	}
 	dir := path.Dir(key)
@@ -120,33 +129,28 @@ func splitUploadKey(key, fallback string) (string, string) {
 	return base, dir
 }
 
-// uploadContentType picks a content type the API accepts for the file,
-// guessing plain text only when the extension maps to a type it allows.
-func uploadContentType(localPath, filename string) string {
-	names := []string{filename, path.Base(localPath)}
-	for _, name := range names {
-		ct := mime.TypeByExtension(strings.ToLower(path.Ext(name)))
-		base := ct
-		if i := strings.IndexByte(base, ';'); i >= 0 {
-			base = base[:i]
-		}
-		if uploadContentTypeAllowed(base) {
-			return base
-		}
-	}
-	return "text/plain"
-}
-
-// uploadContentTypeAllowed reports whether the API accepts a content type.
-func uploadContentTypeAllowed(ct string) bool {
-	switch strings.ToLower(ct) {
-	case "application/pdf",
-		"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-		"application/vnd.apple.mpegurl", "application/x-mpegurl", "video/mp2t",
-		"image/gif", "image/jpeg", "image/png", "image/svg+xml", "image/webp",
-		"text/csv", "text/html", "text/markdown", "text/x-markdown", "text/plain",
-		"video/mp4", "video/quicktime", "video/webm", "video/x-matroska", "video/x-msvideo":
-		return true
-	}
-	return false
+// uploadTypes maps the file extensions buckets accept to the content type
+// the API expects for them.
+var uploadTypes = map[string]string{
+	".pdf":  "application/pdf",
+	".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+	".gif":  "image/gif",
+	".jpg":  "image/jpeg",
+	".jpeg": "image/jpeg",
+	".png":  "image/png",
+	".svg":  "image/svg+xml",
+	".webp": "image/webp",
+	".csv":  "text/csv",
+	".html": "text/html",
+	".htm":  "text/html",
+	".md":   "text/markdown",
+	".txt":  "text/plain",
+	".m3u8": "application/vnd.apple.mpegurl",
+	".ts":   "video/mp2t",
+	".mp4":  "video/mp4",
+	".mov":  "video/quicktime",
+	".qt":   "video/quicktime",
+	".webm": "video/webm",
+	".mkv":  "video/x-matroska",
+	".avi":  "video/x-msvideo",
 }

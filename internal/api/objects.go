@@ -64,8 +64,7 @@ type CreateAssetUploadRequest struct {
 }
 
 // CreateAssetUpload reserves an object and returns a presigned URL to PUT
-// the file to. The URL expires at ExpiresAt; send every header exactly as
-// returned, then call CompleteAssetUpload.
+// the file to.
 func (c *Client) CreateAssetUpload(ctx context.Context, workspace, bucketUID string, req *CreateAssetUploadRequest) (AssetUploadResult, error) {
 	var data AssetUploadResult
 	err := c.post(ctx, "/v1/asset-buckets/"+url.PathEscape(bucketUID)+"/uploads", req, &data, requestOptions{
@@ -77,8 +76,7 @@ func (c *Client) CreateAssetUpload(ctx context.Context, workspace, bucketUID str
 }
 
 // CompleteAssetUpload marks an object uploaded with CreateAssetUpload as
-// ready. Completing an already-ready object is safe and returns it
-// unchanged.
+// ready.
 func (c *Client) CompleteAssetUpload(ctx context.Context, workspace, objectUID string) (AssetObject, error) {
 	var data AssetObject
 	err := c.post(ctx, "/v1/asset-objects/"+url.PathEscape(objectUID)+"/complete", nil, &data, requestOptions{
