@@ -109,7 +109,7 @@ Add `--watch` to keep syncing as files change, or `--daemon` to do the same in a
 | `api-key` | Revoke one of your API keys |
 | `bucket objects` | List or delete objects in a bucket |
 | `firewall` | Create or delete firewall policies |
-| `volume` | Create or delete volumes |
+| `volume` | Create, delete, attach and detach volumes |
 | `k8s` | Delete Kubernetes clusters |
 | `completion` | Generate shell autocompletion script |
 

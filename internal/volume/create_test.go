@@ -112,3 +112,62 @@ func TestRm_notFound(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "no volume")
 }
+
+func TestAttach_waitsAndReports(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().ListVolumes(gomock.Any(), "prod-team").Return([]api.Volume{testVolume()}, nil)
+	mock.EXPECT().ListVMs(gomock.Any(), "prod-team").Return([]api.VM{{UID: "vm-1", Name: "web-1", Slug: "web-1", Status: "running", ZoneSlug: "olas-closet"}}, nil)
+	mock.EXPECT().AttachVolume(gomock.Any(), "prod-team", "vol-1", "vm-1").Return(api.VolumeOperationResult{
+		OperationID: "op-3",
+		Volume:      testVolume(),
+	}, nil)
+	mock.EXPECT().GetOperation(gomock.Any(), "prod-team", "op-3").Return(api.Operation{UID: "op-3", Status: "succeeded"}, nil)
+
+	rt, out := newVolumeRuntime(t, mock)
+
+	require.NoError(t, volume.Attach(context.Background(), rt, "data", "web-1"))
+	assert.Contains(t, out.String(), "Attached volume data to web-1")
+}
+
+func TestAttach_volumeNotFound(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().ListVolumes(gomock.Any(), "prod-team").Return([]api.Volume{}, nil)
+
+	rt, _ := newVolumeRuntime(t, mock)
+
+	err := volume.Attach(context.Background(), rt, "missing", "web-1")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "no volume")
+}
+
+func TestDetach_waitsAndReports(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	attached := testVolume()
+	attached.Status, attached.VmUID, attached.VmName = "in-use", "vm-1", "web-1"
+	mock.EXPECT().ListVolumes(gomock.Any(), "prod-team").Return([]api.Volume{attached}, nil)
+	mock.EXPECT().DetachVolume(gomock.Any(), "prod-team", "vol-1").Return(api.VolumeOperationResult{
+		OperationID: "op-4",
+		Volume:      attached,
+	}, nil)
+	mock.EXPECT().GetOperation(gomock.Any(), "prod-team", "op-4").Return(api.Operation{UID: "op-4", Status: "succeeded"}, nil)
+
+	rt, out := newVolumeRuntime(t, mock)
+
+	require.NoError(t, volume.Detach(context.Background(), rt, "data"))
+	assert.Contains(t, out.String(), "Detached volume data")
+}
+
+func TestDetach_rejectsUnattachedVolume(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().ListVolumes(gomock.Any(), "prod-team").Return([]api.Volume{testVolume()}, nil)
+
+	rt, _ := newVolumeRuntime(t, mock)
+
+	err := volume.Detach(context.Background(), rt, "data")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "not attached")
+}
