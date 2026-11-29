@@ -39,6 +39,7 @@ type ClientAPI interface {
 	DeleteSSHKey(ctx context.Context, workspace, uid string) error
 	ListAPIKeys(ctx context.Context) ([]APIKey, error)
 	RevokeAPIKey(ctx context.Context, uid string) error
+	CreateAPIKey(ctx context.Context, req CreateAPIKeyRequest) (CreateAPIKeyResult, error)
 	ListBucketObjects(ctx context.Context, workspace, bucketUID string) ([]AssetObject, error)
 	DeleteBucketObject(ctx context.Context, workspace, objectUID string) error
 	ListFirewallPolicies(ctx context.Context, workspace string) ([]FirewallPolicy, error)

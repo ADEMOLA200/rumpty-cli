@@ -106,7 +106,7 @@ Add `--watch` to keep syncing as files change, or `--daemon` to do the same in a
 | `ws invitations` | List or revoke pending workspace invitations |
 | `db rm` | Delete a managed database (asks for confirmation) |
 | `ssh-key` | Add or remove SSH public keys on your account |
-| `api-key` | Revoke one of your API keys |
+| `api-key` | Create and revoke API keys |
 | `bucket objects` | List or delete objects in a bucket |
 | `firewall` | Manage firewall policies, their rules and attachments |
 | `volume` | Create, delete, attach and detach volumes |
