@@ -111,6 +111,7 @@ Add `--watch` to keep syncing as files change, or `--daemon` to do the same in a
 | `firewall` | Manage firewall policies, their rules and attachments |
 | `volume` | Create, delete, attach and detach volumes |
 | `k8s` | Create and delete clusters, fetch kubeconfigs |
+| `deploy ls` | List deployments |
 | `completion` | Generate shell autocompletion script |
 
 Use `rumpty [command] --help` for details on any command.
