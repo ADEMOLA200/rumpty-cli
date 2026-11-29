@@ -131,6 +131,21 @@ func (mr *MockClientAPIMockRecorder) CreateLoadBalancer(ctx, workspace, req, ide
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateLoadBalancer", reflect.TypeOf((*MockClientAPI)(nil).CreateLoadBalancer), ctx, workspace, req, idempotency)
 }
 
+// CreateVolume mocks base method.
+func (m *MockClientAPI) CreateVolume(ctx context.Context, workspace string, req api.CreateVolumeRequest) (api.VolumeOperationResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateVolume", ctx, workspace, req)
+	ret0, _ := ret[0].(api.VolumeOperationResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateVolume indicates an expected call of CreateVolume.
+func (mr *MockClientAPIMockRecorder) CreateVolume(ctx, workspace, req any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateVolume", reflect.TypeOf((*MockClientAPI)(nil).CreateVolume), ctx, workspace, req)
+}
+
 // DeleteBucketObject mocks base method.
 func (m *MockClientAPI) DeleteBucketObject(ctx context.Context, workspace, objectUID string) error {
 	m.ctrl.T.Helper()
@@ -216,6 +231,21 @@ func (m *MockClientAPI) DeleteVM(ctx context.Context, workspace, vmUID, idempote
 func (mr *MockClientAPIMockRecorder) DeleteVM(ctx, workspace, vmUID, idempotency any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteVM", reflect.TypeOf((*MockClientAPI)(nil).DeleteVM), ctx, workspace, vmUID, idempotency)
+}
+
+// DeleteVolume mocks base method.
+func (m *MockClientAPI) DeleteVolume(ctx context.Context, workspace, uid string) (api.VolumeOperationResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteVolume", ctx, workspace, uid)
+	ret0, _ := ret[0].(api.VolumeOperationResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteVolume indicates an expected call of DeleteVolume.
+func (mr *MockClientAPIMockRecorder) DeleteVolume(ctx, workspace, uid any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteVolume", reflect.TypeOf((*MockClientAPI)(nil).DeleteVolume), ctx, workspace, uid)
 }
 
 // ExposeVMApp mocks base method.
@@ -441,6 +471,21 @@ func (m *MockClientAPI) ListVMs(ctx context.Context, workspace string) ([]api.VM
 func (mr *MockClientAPIMockRecorder) ListVMs(ctx, workspace any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListVMs", reflect.TypeOf((*MockClientAPI)(nil).ListVMs), ctx, workspace)
+}
+
+// ListVolumes mocks base method.
+func (m *MockClientAPI) ListVolumes(ctx context.Context, workspace string) ([]api.Volume, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListVolumes", ctx, workspace)
+	ret0, _ := ret[0].([]api.Volume)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListVolumes indicates an expected call of ListVolumes.
+func (mr *MockClientAPIMockRecorder) ListVolumes(ctx, workspace any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListVolumes", reflect.TypeOf((*MockClientAPI)(nil).ListVolumes), ctx, workspace)
 }
 
 // ListWorkspaces mocks base method.
