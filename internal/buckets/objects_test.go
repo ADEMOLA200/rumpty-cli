@@ -130,3 +130,57 @@ func TestRmObject_objectNotFound(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "no object")
 }
+
+// prodBucket and prodObject use the key shape the API really returns: the
+// storage key starts with the bucket's internal prefix.
+func prodBucket() api.AssetBucket {
+	b := testBucket()
+	b.KeyPrefix = "projects/ws-uid/assets"
+	return b
+}
+
+func prodObject() api.AssetObject {
+	o := testObject()
+	o.Key = "projects/ws-uid/assets/reports/2026/report-ab12cd.pdf"
+	o.Filename = "report-ab12cd.pdf"
+	return o
+}
+
+func TestObjects_showsAndFiltersKeysRelativeToBucket(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().ListAssetBuckets(gomock.Any(), "prod-team").Return([]api.AssetBucket{prodBucket()}, nil).Times(2)
+	mock.EXPECT().ListBucketObjects(gomock.Any(), "prod-team", "bkt-1").Return([]api.AssetObject{prodObject()}, nil).Times(2)
+
+	rt, out := newObjectsRuntime(t, mock)
+	require.NoError(t, buckets.Objects(context.Background(), rt, "assets", "reports/", term.OutputTable))
+	assert.Contains(t, out.String(), "reports/2026/report-ab12cd.pdf")
+	assert.NotContains(t, out.String(), "projects/ws-uid")
+
+	out.Reset()
+	require.NoError(t, buckets.Objects(context.Background(), rt, "assets", "reports/", term.OutputJSON))
+	assert.Contains(t, out.String(), `"key": "projects/ws-uid/assets/reports/2026/report-ab12cd.pdf"`)
+}
+
+func TestRmObject_matchesKeyRelativeToBucket(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().ListAssetBuckets(gomock.Any(), "prod-team").Return([]api.AssetBucket{prodBucket()}, nil)
+	mock.EXPECT().ListBucketObjects(gomock.Any(), "prod-team", "bkt-1").Return([]api.AssetObject{prodObject()}, nil)
+	mock.EXPECT().DeleteBucketObject(gomock.Any(), "prod-team", "obj-1").Return(nil)
+
+	rt, out := newObjectsRuntime(t, mock)
+	require.NoError(t, buckets.RmObject(context.Background(), rt, "assets/reports/2026/report-ab12cd.pdf", true))
+	assert.Contains(t, out.String(), "Deleted reports/2026/report-ab12cd.pdf")
+}
+
+func TestRmObject_acceptsRawStorageKeyFromJSON(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().ListAssetBuckets(gomock.Any(), "prod-team").Return([]api.AssetBucket{prodBucket()}, nil)
+	mock.EXPECT().ListBucketObjects(gomock.Any(), "prod-team", "bkt-1").Return([]api.AssetObject{prodObject()}, nil)
+	mock.EXPECT().DeleteBucketObject(gomock.Any(), "prod-team", "obj-1").Return(nil)
+
+	rt, _ := newObjectsRuntime(t, mock)
+	require.NoError(t, buckets.RmObject(context.Background(), rt, "assets/projects/ws-uid/assets/reports/2026/report-ab12cd.pdf", true))
+}

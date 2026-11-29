@@ -47,28 +47,34 @@ func Objects(ctx context.Context, rt *app.Runtime, bucketRef, prefix string, for
 	if err != nil {
 		return err
 	}
+	relative := relativeKeys(objects, bucket.KeyPrefix)
+	prefix = trimKeyPrefix(prefix, bucket.KeyPrefix)
 	if strings.TrimSpace(prefix) != "" {
-		filtered := make([]api.AssetObject, 0, len(objects))
-		for i := range objects {
-			if strings.HasPrefix(objects[i].Key, prefix) {
-				filtered = append(filtered, objects[i])
+		var raw, rel []api.AssetObject
+		for i := range relative {
+			if strings.HasPrefix(relative[i].Key, prefix) {
+				raw = append(raw, objects[i])
+				rel = append(rel, relative[i])
 			}
 		}
-		objects = filtered
+		objects, relative = raw, rel
 	}
 
 	w := rt.Streams.Out
 	if format == term.OutputJSON {
+		if objects == nil {
+			objects = []api.AssetObject{}
+		}
 		return term.WriteJSON(w, objects)
 	}
-	if len(objects) == 0 {
+	if len(relative) == 0 {
 		fmt.Fprintln(w, "No objects.")
 		return nil
 	}
 
 	table := term.NewTable(w, "KEY", "SIZE", "STATUS", "CREATED")
-	for i := range objects {
-		o := &objects[i]
+	for i := range relative {
+		o := &relative[i]
 		table.Row(o.Key, humanBytes(o.SizeBytes), o.Status, o.CreatedAt)
 	}
 	if err := table.Render(); err != nil {
@@ -101,7 +107,7 @@ func RmObject(ctx context.Context, rt *app.Runtime, ref string, yes bool) error 
 	if err != nil {
 		return err
 	}
-	target, err := findObject(objects, key, bucket.Name)
+	target, err := findObject(relativeKeys(objects, bucket.KeyPrefix), trimKeyPrefix(key, bucket.KeyPrefix), bucket.Name)
 	if err != nil {
 		return err
 	}
@@ -152,6 +158,33 @@ func findObject(objects []api.AssetObject, ref, bucketName string) (api.AssetObj
 		}
 		return api.AssetObject{}, fmt.Errorf("multiple objects match %q: %s", ref, strings.Join(keys, ", "))
 	}
+}
+
+// relativeKeys returns a copy of objects with each key relative to the
+// bucket. The API returns the storage key, which starts with the bucket's
+// internal prefix (projects/<workspace-uid>/<bucket>/); people name objects
+// by the part after it, as the console shows them.
+func relativeKeys(objects []api.AssetObject, keyPrefix string) []api.AssetObject {
+	out := make([]api.AssetObject, len(objects))
+	copy(out, objects)
+	prefix := strings.Trim(keyPrefix, "/")
+	if prefix == "" {
+		return out
+	}
+	for i := range out {
+		out[i].Key = strings.TrimPrefix(out[i].Key, prefix+"/")
+	}
+	return out
+}
+
+// trimKeyPrefix accepts a key in either form: relative to the bucket, or
+// the raw storage key that -o json prints.
+func trimKeyPrefix(ref, keyPrefix string) string {
+	prefix := strings.Trim(keyPrefix, "/")
+	if prefix == "" {
+		return ref
+	}
+	return strings.TrimPrefix(ref, prefix+"/")
 }
 
 // splitObjectRef splits a "<bucket>/<key>" reference at the first slash.
