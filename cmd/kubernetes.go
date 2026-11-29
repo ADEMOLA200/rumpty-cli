@@ -10,10 +10,11 @@ import (
 
 func newK8sCmd(rt *app.Runtime) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:     "k8s",
-		Short:   "Manage Kubernetes clusters",
-		Long:    "Manage Kubernetes clusters. Create them and fetch kubeconfigs with `rumpty k8s create` and `rumpty k8s kubeconfig`.",
-		Example: `  rumpty k8s rm staging`,
+		Use:   "k8s",
+		Short: "Manage Kubernetes clusters",
+		Long:  "Manage Kubernetes clusters. Create them and fetch kubeconfigs with `rumpty k8s create` and `rumpty k8s kubeconfig`.",
+		Example: `  rumpty k8s create staging
+  rumpty k8s rm staging`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) > 0 {
 				return config.NewUsageError("unknown command %q for %q", args[0], "rumpty k8s")
@@ -22,6 +23,7 @@ func newK8sCmd(rt *app.Runtime) *cobra.Command {
 		},
 	}
 
+	cmd.AddCommand(newK8sCreateCmd(rt))
 	cmd.AddCommand(newK8sRmCmd(rt))
 	cmd.AddCommand(newK8sKubeconfigCmd(rt))
 	return cmd
@@ -30,11 +32,12 @@ func newK8sCmd(rt *app.Runtime) *cobra.Command {
 func newK8sRmCmd(rt *app.Runtime) *cobra.Command {
 	var yes bool
 	cmd := &cobra.Command{
-		Use:     "rm <name|uid>",
-		Short:   "Delete a cluster and all of its nodes",
-		Long:    "Delete a Kubernetes cluster. The cluster and all of its nodes are destroyed. This cannot be undone.",
-		Example: `  rumpty k8s rm staging`,
-		Args:    cobra.ExactArgs(1),
+		Use:   "rm <name|uid>",
+		Short: "Delete a cluster and all of its nodes",
+		Long:  "Delete a Kubernetes cluster. The cluster and all of its nodes are destroyed. This cannot be undone.",
+		Example: `  rumpty k8s create staging
+  rumpty k8s rm staging`,
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := rt.Config.ValidateForSSH(); err != nil {
 				return config.NewUsageError("%v", err)
@@ -65,5 +68,32 @@ func newK8sKubeconfigCmd(rt *app.Runtime) *cobra.Command {
 	}
 	cmd.Flags().StringVar(&output, "output", "", "Where to write the kubeconfig (default <cluster>-kubeconfig.yaml)")
 	cmd.Flags().BoolVar(&force, "force", false, "Replace the output file if it already exists")
+	return cmd
+}
+
+func newK8sCreateCmd(rt *app.Runtime) *cobra.Command {
+	var opts kubernetes.CreateOpts
+	cmd := &cobra.Command{
+		Use:   "create <name>",
+		Short: "Create a Kubernetes cluster",
+		Long:  "Create a Kubernetes cluster and wait until it is running. Every field except the name is optional; the cluster runs in the default zone with one worker unless you set more.",
+		Example: `  rumpty k8s create staging
+  rumpty k8s create prod --workers 3 --control-plane-plan scale --worker-plan launch`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			if cmd.Flags().Changed("workers") && (opts.Workers < 1 || opts.Workers > 3) {
+				return config.NewUsageError("--workers must be between 1 and 3, got %d", opts.Workers)
+			}
+			return kubernetes.Create(cmd.Context(), rt, args[0], opts)
+		},
+	}
+	cmd.Flags().StringVar(&opts.Version, "version", "", "k3s version to install (default v1.36.2+k3s1)")
+	cmd.Flags().StringVar(&opts.Image, "image", "", "Node operating system image (default ubuntu-2404-lts)")
+	cmd.Flags().StringVar(&opts.ControlPlanePlanSlug, "control-plane-plan", "", "Compute plan for the control-plane node (default scale)")
+	cmd.Flags().StringVar(&opts.WorkerPlanSlug, "worker-plan", "", "Compute plan for the worker nodes (default launch)")
+	cmd.Flags().IntVar(&opts.Workers, "workers", 0, "Number of worker nodes (default 1, up to 3)")
 	return cmd
 }

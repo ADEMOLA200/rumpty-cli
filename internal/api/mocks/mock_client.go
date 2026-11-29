@@ -161,6 +161,21 @@ func (mr *MockClientAPIMockRecorder) CreateAssetBucket(ctx, workspace, req, idem
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAssetBucket", reflect.TypeOf((*MockClientAPI)(nil).CreateAssetBucket), ctx, workspace, req, idempotency)
 }
 
+// CreateCluster mocks base method.
+func (m *MockClientAPI) CreateCluster(ctx context.Context, workspace string, req *api.CreateClusterRequest, idempotency string) (api.ClusterOperationResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateCluster", ctx, workspace, req, idempotency)
+	ret0, _ := ret[0].(api.ClusterOperationResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateCluster indicates an expected call of CreateCluster.
+func (mr *MockClientAPIMockRecorder) CreateCluster(ctx, workspace, req, idempotency any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateCluster", reflect.TypeOf((*MockClientAPI)(nil).CreateCluster), ctx, workspace, req, idempotency)
+}
+
 // CreateFirewallPolicy mocks base method.
 func (m *MockClientAPI) CreateFirewallPolicy(ctx context.Context, workspace string, req api.CreateFirewallPolicyRequest) (api.FirewallPolicy, error) {
 	m.ctrl.T.Helper()

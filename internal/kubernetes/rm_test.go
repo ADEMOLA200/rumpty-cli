@@ -136,3 +136,35 @@ func TestKubeconfig_notReadyFails(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "not ready yet")
 }
+
+func TestCreate_waitsUntilRunning(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().CreateCluster(gomock.Any(), "prod-team", &api.CreateClusterRequest{Name: "staging", WorkerCount: 3}, gomock.Any()).Return(api.ClusterOperationResult{
+		OperationID: "op-1",
+		Cluster:     api.Cluster{UID: "cl-1", Name: "staging", Slug: "staging", Status: "provisioning"},
+	}, nil)
+	mock.EXPECT().GetOperation(gomock.Any(), "prod-team", "op-1").Return(api.Operation{UID: "op-1", Status: "succeeded"}, nil)
+	mock.EXPECT().GetCluster(gomock.Any(), "prod-team", "cl-1").Return(api.Cluster{UID: "cl-1", Name: "staging", Slug: "staging", Status: "running", Endpoint: "https://staging-abc.k8s.rumptycloud.com:16443"}, nil)
+
+	rt, out := newK8sRuntime(t, mock)
+
+	require.NoError(t, kubernetes.Create(context.Background(), rt, "staging", kubernetes.CreateOpts{Workers: 3}))
+	assert.Contains(t, out.String(), "Cluster staging is running (endpoint https://staging-abc.k8s.rumptycloud.com:16443)")
+}
+
+func TestCreate_operationFailure(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().CreateCluster(gomock.Any(), "prod-team", &api.CreateClusterRequest{Name: "staging"}, gomock.Any()).Return(api.ClusterOperationResult{
+		OperationID: "op-2",
+		Cluster:     api.Cluster{UID: "cl-1", Name: "staging", Slug: "staging", Status: "provisioning"},
+	}, nil)
+	mock.EXPECT().GetOperation(gomock.Any(), "prod-team", "op-2").Return(api.Operation{UID: "op-2", Status: "failed"}, nil)
+
+	rt, _ := newK8sRuntime(t, mock)
+
+	err := kubernetes.Create(context.Background(), rt, "staging", kubernetes.CreateOpts{})
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "failed")
+}
