@@ -24,6 +24,7 @@ func newFirewallCmd(rt *app.Runtime) *cobra.Command {
 	}
 
 	cmd.AddCommand(newFirewallCreateCmd(rt))
+	cmd.AddCommand(newFirewallRuleCmd(rt))
 	cmd.AddCommand(newFirewallRmCmd(rt))
 	return cmd
 }
@@ -59,6 +60,68 @@ func newFirewallRmCmd(rt *app.Runtime) *cobra.Command {
 				return config.NewUsageError("%v", err)
 			}
 			return firewall.Rm(cmd.Context(), rt, args[0], yes)
+		},
+	}
+	cmd.Flags().BoolVar(&yes, "yes", false, "Skip the confirmation prompt")
+	return cmd
+}
+
+func newFirewallRuleCmd(rt *app.Runtime) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "rule",
+		Short: "Add and remove firewall rules",
+		Long:  "Add and remove allow rules on a firewall policy. The policy re-applies to every resource it is attached to.",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if len(args) > 0 {
+				return config.NewUsageError("unknown command %q for %q", args[0], "rumpty firewall rule")
+			}
+			return cmd.Help()
+		},
+	}
+	cmd.AddCommand(newFirewallRuleAddCmd(rt))
+	cmd.AddCommand(newFirewallRuleRmCmd(rt))
+	return cmd
+}
+
+func newFirewallRuleAddCmd(rt *app.Runtime) *cobra.Command {
+	var opts firewall.RuleOpts
+	cmd := &cobra.Command{
+		Use:   "add <policy>",
+		Short: "Add an allow rule to a firewall policy",
+		Long:  "Add an allow rule to a firewall policy. The source must be a CIDR block (a single address needs its prefix, such as 198.51.100.7/32); use 0.0.0.0/0 for any IPv4 source. Leave out --port to match all ports.",
+		Example: `  rumpty firewall rule add web --port 80-443 --source 0.0.0.0/0
+  rumpty firewall rule add web --port 22 --source 198.51.100.0/24 --description "office SSH"`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return firewall.Add(cmd.Context(), rt, args[0], &opts)
+		},
+	}
+	cmd.Flags().StringVar(&opts.Port, "port", "", "Port or range (80 or 80-443); omit for all ports")
+	cmd.Flags().StringVar(&opts.PortEnd, "port-end", "", "End of the port range when --port holds only the start")
+	cmd.Flags().StringVar(&opts.Source, "source", "", "Source address range in CIDR notation, required")
+	cmd.Flags().StringVar(&opts.Direction, "direction", "", "inbound (default) or outbound")
+	cmd.Flags().StringVar(&opts.Protocol, "protocol", "", "tcp (default), udp, or all")
+	cmd.Flags().StringVar(&opts.Description, "description", "", "Optional note about what the rule is for")
+	return cmd
+}
+
+func newFirewallRuleRmCmd(rt *app.Runtime) *cobra.Command {
+	var yes bool
+	cmd := &cobra.Command{
+		Use:   "rm <policy> <rule>",
+		Short: "Delete a rule from a firewall policy",
+		Long:  "Delete one rule from a firewall policy by uid, or a compact reference such as tcp/22. Default rules can be deleted too; removing the SSH rule from a policy attached to a VM can block access unless another policy still allows port 22.",
+		Example: `  rumpty firewall rule rm web tcp/22
+  rumpty firewall rule rm web 019a9e10-7a8c-7d0e-9f1a-2b3c4d5e6f7a`,
+		Args: cobra.ExactArgs(2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return firewall.RmRule(cmd.Context(), rt, args[0], args[1], yes)
 		},
 	}
 	cmd.Flags().BoolVar(&yes, "yes", false, "Skip the confirmation prompt")

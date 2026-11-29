@@ -41,6 +41,21 @@ func (m *MockClientAPI) EXPECT() *MockClientAPIMockRecorder {
 	return m.recorder
 }
 
+// AddFirewallRule mocks base method.
+func (m *MockClientAPI) AddFirewallRule(ctx context.Context, workspace, policyUID string, req *api.AddFirewallRuleRequest) (api.FirewallRuleResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "AddFirewallRule", ctx, workspace, policyUID, req)
+	ret0, _ := ret[0].(api.FirewallRuleResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// AddFirewallRule indicates an expected call of AddFirewallRule.
+func (mr *MockClientAPIMockRecorder) AddFirewallRule(ctx, workspace, policyUID, req any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddFirewallRule", reflect.TypeOf((*MockClientAPI)(nil).AddFirewallRule), ctx, workspace, policyUID, req)
+}
+
 // AddLoadBalancerTargets mocks base method.
 func (m *MockClientAPI) AddLoadBalancerTargets(ctx context.Context, workspace, uid string, vmUIDs []string, idempotency string) (api.LoadBalancerOperationResult, error) {
 	m.ctrl.T.Helper()
@@ -217,6 +232,20 @@ func (m *MockClientAPI) DeleteFirewallPolicy(ctx context.Context, workspace, uid
 func (mr *MockClientAPIMockRecorder) DeleteFirewallPolicy(ctx, workspace, uid any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteFirewallPolicy", reflect.TypeOf((*MockClientAPI)(nil).DeleteFirewallPolicy), ctx, workspace, uid)
+}
+
+// DeleteFirewallRule mocks base method.
+func (m *MockClientAPI) DeleteFirewallRule(ctx context.Context, workspace, policyUID, ruleUID string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteFirewallRule", ctx, workspace, policyUID, ruleUID)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// DeleteFirewallRule indicates an expected call of DeleteFirewallRule.
+func (mr *MockClientAPIMockRecorder) DeleteFirewallRule(ctx, workspace, policyUID, ruleUID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteFirewallRule", reflect.TypeOf((*MockClientAPI)(nil).DeleteFirewallRule), ctx, workspace, policyUID, ruleUID)
 }
 
 // DeleteLoadBalancer mocks base method.
