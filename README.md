@@ -107,6 +107,7 @@ Add `--watch` to keep syncing as files change, or `--daemon` to do the same in a
 | `db rm` | Delete a managed database (asks for confirmation) |
 | `ssh-key` | Add or remove SSH public keys on your account |
 | `api-key` | Revoke one of your API keys |
+| `bucket objects` | List or delete objects in a bucket |
 | `completion` | Generate shell autocompletion script |
 
 Use `rumpty [command] --help` for details on any command.
