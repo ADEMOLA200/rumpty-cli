@@ -293,6 +293,21 @@ func (mr *MockClientAPIMockRecorder) GetOperation(ctx, workspace, operationID an
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetOperation", reflect.TypeOf((*MockClientAPI)(nil).GetOperation), ctx, workspace, operationID)
 }
 
+// InviteWorkspaceMember mocks base method.
+func (m *MockClientAPI) InviteWorkspaceMember(ctx context.Context, workspaceUID, workspaceSlug string, req api.InviteWorkspaceMemberRequest) (api.WorkspaceInvitation, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "InviteWorkspaceMember", ctx, workspaceUID, workspaceSlug, req)
+	ret0, _ := ret[0].(api.WorkspaceInvitation)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// InviteWorkspaceMember indicates an expected call of InviteWorkspaceMember.
+func (mr *MockClientAPIMockRecorder) InviteWorkspaceMember(ctx, workspaceUID, workspaceSlug, req any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "InviteWorkspaceMember", reflect.TypeOf((*MockClientAPI)(nil).InviteWorkspaceMember), ctx, workspaceUID, workspaceSlug, req)
+}
+
 // IssueSSHCert mocks base method.
 func (m *MockClientAPI) IssueSSHCert(ctx context.Context, workspace string, req api.CertRequest) (api.CertResponse, error) {
 	m.ctrl.T.Helper()
@@ -488,6 +503,21 @@ func (mr *MockClientAPIMockRecorder) ListVolumes(ctx, workspace any) *gomock.Cal
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListVolumes", reflect.TypeOf((*MockClientAPI)(nil).ListVolumes), ctx, workspace)
 }
 
+// ListWorkspaceMembers mocks base method.
+func (m *MockClientAPI) ListWorkspaceMembers(ctx context.Context, workspaceUID, workspaceSlug string) ([]api.WorkspaceMember, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListWorkspaceMembers", ctx, workspaceUID, workspaceSlug)
+	ret0, _ := ret[0].([]api.WorkspaceMember)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListWorkspaceMembers indicates an expected call of ListWorkspaceMembers.
+func (mr *MockClientAPIMockRecorder) ListWorkspaceMembers(ctx, workspaceUID, workspaceSlug any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListWorkspaceMembers", reflect.TypeOf((*MockClientAPI)(nil).ListWorkspaceMembers), ctx, workspaceUID, workspaceSlug)
+}
+
 // ListWorkspaces mocks base method.
 func (m *MockClientAPI) ListWorkspaces(ctx context.Context) ([]api.Workspace, error) {
 	m.ctrl.T.Helper()
@@ -589,6 +619,21 @@ func (m *MockClientAPI) RemoveLoadBalancerTarget(ctx context.Context, workspace,
 func (mr *MockClientAPIMockRecorder) RemoveLoadBalancerTarget(ctx, workspace, uid, vmUID, idempotency any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RemoveLoadBalancerTarget", reflect.TypeOf((*MockClientAPI)(nil).RemoveLoadBalancerTarget), ctx, workspace, uid, vmUID, idempotency)
+}
+
+// RemoveWorkspaceMember mocks base method.
+func (m *MockClientAPI) RemoveWorkspaceMember(ctx context.Context, workspaceUID, workspaceSlug, memberUID string) (api.WorkspaceMember, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RemoveWorkspaceMember", ctx, workspaceUID, workspaceSlug, memberUID)
+	ret0, _ := ret[0].(api.WorkspaceMember)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RemoveWorkspaceMember indicates an expected call of RemoveWorkspaceMember.
+func (mr *MockClientAPIMockRecorder) RemoveWorkspaceMember(ctx, workspaceUID, workspaceSlug, memberUID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RemoveWorkspaceMember", reflect.TypeOf((*MockClientAPI)(nil).RemoveWorkspaceMember), ctx, workspaceUID, workspaceSlug, memberUID)
 }
 
 // RevokeAPIKey mocks base method.
@@ -707,4 +752,19 @@ func (m *MockClientAPI) UpdateLoadBalancer(ctx context.Context, workspace, uid s
 func (mr *MockClientAPIMockRecorder) UpdateLoadBalancer(ctx, workspace, uid, req, idempotency any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateLoadBalancer", reflect.TypeOf((*MockClientAPI)(nil).UpdateLoadBalancer), ctx, workspace, uid, req, idempotency)
+}
+
+// UpdateWorkspaceMemberRole mocks base method.
+func (m *MockClientAPI) UpdateWorkspaceMemberRole(ctx context.Context, workspaceUID, workspaceSlug, memberUID, role string) (api.WorkspaceMember, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpdateWorkspaceMemberRole", ctx, workspaceUID, workspaceSlug, memberUID, role)
+	ret0, _ := ret[0].(api.WorkspaceMember)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// UpdateWorkspaceMemberRole indicates an expected call of UpdateWorkspaceMemberRole.
+func (mr *MockClientAPIMockRecorder) UpdateWorkspaceMemberRole(ctx, workspaceUID, workspaceSlug, memberUID, role any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdateWorkspaceMemberRole", reflect.TypeOf((*MockClientAPI)(nil).UpdateWorkspaceMemberRole), ctx, workspaceUID, workspaceSlug, memberUID, role)
 }
