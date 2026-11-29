@@ -3,7 +3,12 @@ package buckets_test
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -183,4 +188,44 @@ func TestRmObject_acceptsRawStorageKeyFromJSON(t *testing.T) {
 
 	rt, _ := newObjectsRuntime(t, mock)
 	require.NoError(t, buckets.RmObject(context.Background(), rt, "assets/projects/ws-uid/assets/reports/2026/report-ab12cd.pdf", true))
+}
+
+func TestCp_downloadsThroughReadURL(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, "hello bucket")
+	}))
+	defer srv.Close()
+
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().ListAssetBuckets(gomock.Any(), "prod-team").Return([]api.AssetBucket{testBucket()}, nil)
+	obj := api.AssetObject{UID: "obj-1", Key: "reports/2026/report.pdf", SizeBytes: 12, Status: "ready"}
+	mock.EXPECT().ListBucketObjects(gomock.Any(), "prod-team", "bkt-1").Return([]api.AssetObject{obj}, nil)
+	mock.EXPECT().CreateObjectReadURL(gomock.Any(), "prod-team", "obj-1").Return(api.ObjectReadURLResult{
+		ReadURL:   srv.URL + "/file",
+		IsSigned:  true,
+		ExpiresAt: "2026-11-23T05:55:00Z",
+	}, nil)
+
+	rt, out := newObjectsRuntime(t, mock)
+	path := filepath.Join(t.TempDir(), "report.pdf")
+
+	require.NoError(t, buckets.Cp(context.Background(), rt, "assets/reports/2026/report.pdf", path))
+	data, err := os.ReadFile(path)
+	require.NoError(t, err)
+	assert.Equal(t, []byte("hello bucket"), data)
+	assert.Contains(t, out.String(), "Downloaded reports/2026/report.pdf (12 B) to "+path)
+}
+
+func TestCp_unknownKeyFails(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	mock := mocks.NewMockClientAPI(ctrl)
+	mock.EXPECT().ListAssetBuckets(gomock.Any(), "prod-team").Return([]api.AssetBucket{testBucket()}, nil)
+	mock.EXPECT().ListBucketObjects(gomock.Any(), "prod-team", "bkt-1").Return([]api.AssetObject{}, nil)
+
+	rt, _ := newObjectsRuntime(t, mock)
+
+	err := buckets.Cp(context.Background(), rt, "assets/missing.pdf", "/tmp/x.pdf")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "no object")
 }

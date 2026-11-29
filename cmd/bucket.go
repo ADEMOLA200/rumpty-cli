@@ -12,7 +12,7 @@ func newBucketCmd(rt *app.Runtime) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "bucket",
 		Short: "Manage objects in a bucket",
-		Long:  "List and delete the objects stored in a Rumpty bucket.",
+		Long:  "Download, list and delete the objects stored in a Rumpty bucket.",
 		Example: `  rumpty bucket objects assets
   rumpty bucket objects assets reports/
   rumpty bucket rm-object assets/reports/2026/report.pdf`,
@@ -25,6 +25,7 @@ func newBucketCmd(rt *app.Runtime) *cobra.Command {
 	}
 
 	cmd.AddCommand(newBucketObjectsCmd(rt))
+	cmd.AddCommand(newBucketCpCmd(rt))
 	cmd.AddCommand(newBucketRmObjectCmd(rt))
 	return cmd
 }
@@ -73,5 +74,22 @@ func newBucketRmObjectCmd(rt *app.Runtime) *cobra.Command {
 		},
 	}
 	cmd.Flags().BoolVar(&yes, "yes", false, "Skip the confirmation prompt")
+	return cmd
+}
+
+func newBucketCpCmd(rt *app.Runtime) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:     "cp <bucket>/<key> <local>",
+		Short:   "Download one object from a bucket",
+		Long:    "Download one object from a bucket to a local file. In a private bucket the download goes through a presigned read URL.",
+		Example: `  rumpty bucket cp assets/reports/2026/report.pdf ./report.pdf`,
+		Args:    cobra.ExactArgs(2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return buckets.Cp(cmd.Context(), rt, args[0], args[1])
+		},
+	}
 	return cmd
 }
