@@ -110,6 +110,7 @@ Add `--watch` to keep syncing as files change, or `--daemon` to do the same in a
 | `bucket objects` | List or delete objects in a bucket |
 | `firewall` | Create or delete firewall policies |
 | `volume` | Create or delete volumes |
+| `k8s` | Delete Kubernetes clusters |
 | `completion` | Generate shell autocompletion script |
 
 Use `rumpty [command] --help` for details on any command.

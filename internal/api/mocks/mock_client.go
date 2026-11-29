@@ -160,6 +160,21 @@ func (mr *MockClientAPIMockRecorder) DeleteBucketObject(ctx, workspace, objectUI
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteBucketObject", reflect.TypeOf((*MockClientAPI)(nil).DeleteBucketObject), ctx, workspace, objectUID)
 }
 
+// DeleteCluster mocks base method.
+func (m *MockClientAPI) DeleteCluster(ctx context.Context, workspace, uid string) (api.ClusterOperationResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteCluster", ctx, workspace, uid)
+	ret0, _ := ret[0].(api.ClusterOperationResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteCluster indicates an expected call of DeleteCluster.
+func (mr *MockClientAPIMockRecorder) DeleteCluster(ctx, workspace, uid any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteCluster", reflect.TypeOf((*MockClientAPI)(nil).DeleteCluster), ctx, workspace, uid)
+}
+
 // DeleteDatabase mocks base method.
 func (m *MockClientAPI) DeleteDatabase(ctx context.Context, workspace, dbUID, idempotency string) (api.DatabaseOperationResult, error) {
 	m.ctrl.T.Helper()
@@ -366,6 +381,21 @@ func (m *MockClientAPI) ListBucketObjects(ctx context.Context, workspace, bucket
 func (mr *MockClientAPIMockRecorder) ListBucketObjects(ctx, workspace, bucketUID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListBucketObjects", reflect.TypeOf((*MockClientAPI)(nil).ListBucketObjects), ctx, workspace, bucketUID)
+}
+
+// ListClusters mocks base method.
+func (m *MockClientAPI) ListClusters(ctx context.Context, workspace string) ([]api.Cluster, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListClusters", ctx, workspace)
+	ret0, _ := ret[0].([]api.Cluster)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListClusters indicates an expected call of ListClusters.
+func (mr *MockClientAPIMockRecorder) ListClusters(ctx, workspace any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListClusters", reflect.TypeOf((*MockClientAPI)(nil).ListClusters), ctx, workspace)
 }
 
 // ListDatabases mocks base method.
