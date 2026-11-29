@@ -27,6 +27,7 @@ type ClientAPI interface {
 	ListAssetBuckets(ctx context.Context, workspace string) ([]AssetBucket, error)
 	CreateAssetBucket(ctx context.Context, workspace string, req CreateAssetBucketRequest, idempotency string) (AssetBucketOperationResult, error)
 	CreateAssetAccessKey(ctx context.Context, workspace, bucketUID string, req CreateAssetAccessKeyRequest) (CreateAssetAccessKeyResult, error)
+	ListAssetAccessKeys(ctx context.Context, workspace, bucketUID string) ([]AssetAccessKey, error)
 	RevokeAssetAccessKey(ctx context.Context, workspace, keyUID string) error
 	Logout(ctx context.Context) error
 	LogoutAll(ctx context.Context) error
