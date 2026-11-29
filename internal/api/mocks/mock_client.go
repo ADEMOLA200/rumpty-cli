@@ -621,6 +621,21 @@ func (mr *MockClientAPIMockRecorder) ListDatabases(ctx, workspace any) *gomock.C
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListDatabases", reflect.TypeOf((*MockClientAPI)(nil).ListDatabases), ctx, workspace)
 }
 
+// ListDeployments mocks base method.
+func (m *MockClientAPI) ListDeployments(ctx context.Context, workspace string) ([]api.Deployment, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListDeployments", ctx, workspace)
+	ret0, _ := ret[0].([]api.Deployment)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListDeployments indicates an expected call of ListDeployments.
+func (mr *MockClientAPIMockRecorder) ListDeployments(ctx, workspace any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListDeployments", reflect.TypeOf((*MockClientAPI)(nil).ListDeployments), ctx, workspace)
+}
+
 // ListFirewallPolicies mocks base method.
 func (m *MockClientAPI) ListFirewallPolicies(ctx context.Context, workspace string) ([]api.FirewallPolicy, error) {
 	m.ctrl.T.Helper()
