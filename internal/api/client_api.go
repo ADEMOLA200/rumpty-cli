@@ -41,6 +41,9 @@ type ClientAPI interface {
 	RevokeAPIKey(ctx context.Context, uid string) error
 	ListBucketObjects(ctx context.Context, workspace, bucketUID string) ([]AssetObject, error)
 	DeleteBucketObject(ctx context.Context, workspace, objectUID string) error
+	ListFirewallPolicies(ctx context.Context, workspace string) ([]FirewallPolicy, error)
+	CreateFirewallPolicy(ctx context.Context, workspace string, req CreateFirewallPolicyRequest) (FirewallPolicy, error)
+	DeleteFirewallPolicy(ctx context.Context, workspace, uid string) error
 	ListInvitations(ctx context.Context, workspaceUID, workspaceSlug string) ([]WorkspaceInvitation, error)
 	RevokeInvitation(ctx context.Context, workspaceUID, workspaceSlug, invitationUID string) (WorkspaceInvitation, error)
 	ListDatabases(ctx context.Context, workspace string) ([]Database, error)

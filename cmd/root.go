@@ -94,6 +94,7 @@ func NewRoot(rt *app.Runtime) *cobra.Command {
 		newSSHKeyCmd(rt),
 		newAPIKeyCmd(rt),
 		newBucketCmd(rt),
+		newFirewallCmd(rt),
 	)
 
 	defaultHelp := cmd.HelpFunc()
