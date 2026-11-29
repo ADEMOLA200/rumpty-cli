@@ -90,6 +90,7 @@ func NewRoot(rt *app.Runtime) *cobra.Command {
 		newLoadBalancersCmd(rt),
 		newMCPCmd(rt),
 		newBillingCmd(rt),
+		newDBCmd(rt),
 	)
 
 	defaultHelp := cmd.HelpFunc()
