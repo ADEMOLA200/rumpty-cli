@@ -33,6 +33,7 @@ func newWorkspacesCmd(rt *app.Runtime) *cobra.Command {
 	}
 	addOutputFlag(cmd, &output)
 	cmd.AddCommand(newWSInvitationsCmd(rt))
+	cmd.AddCommand(newWSInviteCmd(rt))
 	return cmd
 }
 
@@ -78,5 +79,25 @@ func newWSInvitationsCmd(rt *app.Runtime) *cobra.Command {
 		},
 	}
 	cmd.AddCommand(revoke)
+	return cmd
+}
+
+func newWSInviteCmd(rt *app.Runtime) *cobra.Command {
+	var role string
+	cmd := &cobra.Command{
+		Use:   "invite <workspace> <email>",
+		Short: "Invite someone to a workspace",
+		Long:  "Email an invitation to join a workspace. The email contains a link with a secret token that never comes back through the API. Invitations expire after 72 hours.",
+		Example: `  rumpty ws invite prod-team ada@example.com
+  rumpty ws invite prod-team ada@example.com --role viewer`,
+		Args: cobra.ExactArgs(2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := rt.Config.ValidateForAuth(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return workspace.Invite(cmd.Context(), rt, args[0], args[1], role)
+		},
+	}
+	cmd.Flags().StringVar(&role, "role", "developer", "Role the invitee gets when they accept: admin, developer or viewer")
 	return cmd
 }
