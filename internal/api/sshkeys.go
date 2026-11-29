@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"net/url"
 )
 
 // SSHKey is an SSH public key registered on the account.
@@ -16,6 +17,23 @@ type SSHKey struct {
 type AddSSHKeyRequest struct {
 	Name      string `json:"name"`
 	PublicKey string `json:"public_key"`
+}
+
+// ListSSHKeys returns the SSH public keys visible in a workspace.
+func (c *Client) ListSSHKeys(ctx context.Context, workspace string) ([]SSHKey, error) {
+	var data []SSHKey
+	if err := c.getWithOptions(ctx, "/v1/ssh-keys", &data, workspaceRequestOptions(workspace, "")); err != nil {
+		return nil, err
+	}
+	if data == nil {
+		return []SSHKey{}, nil
+	}
+	return data, nil
+}
+
+// DeleteSSHKey removes an SSH key from the account.
+func (c *Client) DeleteSSHKey(ctx context.Context, workspace, uid string) error {
+	return c.deleteWithOptions(ctx, "/v1/ssh-keys/"+url.PathEscape(uid), nil, workspaceRequestOptions(workspace, ""))
 }
 
 // AddSSHKey adds an SSH public key to the account and the workspace.

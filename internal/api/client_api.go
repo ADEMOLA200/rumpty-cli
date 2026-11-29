@@ -35,6 +35,8 @@ type ClientAPI interface {
 	IssueSSHCert(ctx context.Context, workspace string, req CertRequest) (CertResponse, error)
 	ListInvoices(ctx context.Context) ([]Invoice, error)
 	AddSSHKey(ctx context.Context, workspace string, req AddSSHKeyRequest) (SSHKey, error)
+	ListSSHKeys(ctx context.Context, workspace string) ([]SSHKey, error)
+	DeleteSSHKey(ctx context.Context, workspace, uid string) error
 	ListInvitations(ctx context.Context, workspaceUID, workspaceSlug string) ([]WorkspaceInvitation, error)
 	RevokeInvitation(ctx context.Context, workspaceUID, workspaceSlug, invitationUID string) (WorkspaceInvitation, error)
 	ListDatabases(ctx context.Context, workspace string) ([]Database, error)

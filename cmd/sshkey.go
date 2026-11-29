@@ -24,6 +24,26 @@ func newSSHKeyCmd(rt *app.Runtime) *cobra.Command {
 	}
 
 	cmd.AddCommand(newSSHKeyAddCmd(rt))
+	cmd.AddCommand(newSSHKeyRmCmd(rt))
+	return cmd
+}
+
+func newSSHKeyRmCmd(rt *app.Runtime) *cobra.Command {
+	var yes bool
+	cmd := &cobra.Command{
+		Use:   "rm <name|uid|fingerprint>",
+		Short: "Remove an SSH public key from your account",
+		Example: `  rumpty ssh-key rm laptop
+  rumpty ssh-key rm 019a7b10-2c3d-7e4f-8a9b-0c1d2e3f4a5b`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return sshkeys.Rm(cmd.Context(), rt, args[0], yes)
+		},
+	}
+	cmd.Flags().BoolVar(&yes, "yes", false, "Skip the confirmation prompt")
 	return cmd
 }
 
