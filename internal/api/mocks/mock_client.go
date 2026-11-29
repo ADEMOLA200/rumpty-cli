@@ -235,6 +235,21 @@ func (mr *MockClientAPIMockRecorder) IssueSSHCert(ctx, workspace, req any) *gomo
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "IssueSSHCert", reflect.TypeOf((*MockClientAPI)(nil).IssueSSHCert), ctx, workspace, req)
 }
 
+// ListAPIKeys mocks base method.
+func (m *MockClientAPI) ListAPIKeys(ctx context.Context) ([]api.APIKey, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListAPIKeys", ctx)
+	ret0, _ := ret[0].([]api.APIKey)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListAPIKeys indicates an expected call of ListAPIKeys.
+func (mr *MockClientAPIMockRecorder) ListAPIKeys(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListAPIKeys", reflect.TypeOf((*MockClientAPI)(nil).ListAPIKeys), ctx)
+}
+
 // ListAssetBuckets mocks base method.
 func (m *MockClientAPI) ListAssetBuckets(ctx context.Context, workspace string) ([]api.AssetBucket, error) {
 	m.ctrl.T.Helper()
@@ -456,6 +471,20 @@ func (m *MockClientAPI) RemoveLoadBalancerTarget(ctx context.Context, workspace,
 func (mr *MockClientAPIMockRecorder) RemoveLoadBalancerTarget(ctx, workspace, uid, vmUID, idempotency any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RemoveLoadBalancerTarget", reflect.TypeOf((*MockClientAPI)(nil).RemoveLoadBalancerTarget), ctx, workspace, uid, vmUID, idempotency)
+}
+
+// RevokeAPIKey mocks base method.
+func (m *MockClientAPI) RevokeAPIKey(ctx context.Context, uid string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RevokeAPIKey", ctx, uid)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// RevokeAPIKey indicates an expected call of RevokeAPIKey.
+func (mr *MockClientAPIMockRecorder) RevokeAPIKey(ctx, uid any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RevokeAPIKey", reflect.TypeOf((*MockClientAPI)(nil).RevokeAPIKey), ctx, uid)
 }
 
 // RevokeAssetAccessKey mocks base method.
