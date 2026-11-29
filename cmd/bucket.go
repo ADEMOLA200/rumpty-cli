@@ -1,6 +1,8 @@
 package commands
 
 import (
+	"os"
+
 	"github.com/spf13/cobra"
 
 	"github.com/cloverworks-hq/rumpty-cli/internal/app"
@@ -81,14 +83,18 @@ func newBucketRmObjectCmd(rt *app.Runtime) *cobra.Command {
 
 func newBucketCpCmd(rt *app.Runtime) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:     "cp <bucket>/<key> <local>",
-		Short:   "Download one object from a bucket",
-		Long:    "Download one object from a bucket to a local file. In a private bucket the download goes through a presigned read URL.",
-		Example: `  rumpty bucket cp assets/reports/2026/report.pdf ./report.pdf`,
-		Args:    cobra.ExactArgs(2),
+		Use:   "cp <bucket>/<key> <local> | cp <local> <bucket>/<key>",
+		Short: "Download or upload one object",
+		Long:  "Download one object from a bucket to a local file, or upload one local file to a bucket. The direction is detected from whether the first argument is an existing local file. Uploads cannot request an exact key: the API appends a short unique suffix, and the final key is printed.",
+		Example: `  rumpty bucket cp assets/reports/2026/report.pdf ./report.pdf
+  rumpty bucket cp ./report.pdf assets/reports/`,
+		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := rt.Config.ValidateForSSH(); err != nil {
 				return config.NewUsageError("%v", err)
+			}
+			if info, err := os.Stat(args[0]); err == nil && !info.IsDir() {
+				return buckets.Upload(cmd.Context(), rt, args[0], args[1])
 			}
 			return buckets.Cp(cmd.Context(), rt, args[0], args[1])
 		},

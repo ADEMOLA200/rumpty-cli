@@ -44,6 +44,8 @@ type ClientAPI interface {
 	ListBucketObjects(ctx context.Context, workspace, bucketUID string) ([]AssetObject, error)
 	DeleteBucketObject(ctx context.Context, workspace, objectUID string) error
 	CreateObjectReadURL(ctx context.Context, workspace, objectUID string) (ObjectReadURLResult, error)
+	CreateAssetUpload(ctx context.Context, workspace, bucketUID string, req *CreateAssetUploadRequest) (AssetUploadResult, error)
+	CompleteAssetUpload(ctx context.Context, workspace, objectUID string) (AssetObject, error)
 	ListFirewallPolicies(ctx context.Context, workspace string) ([]FirewallPolicy, error)
 	CreateFirewallPolicy(ctx context.Context, workspace string, req CreateFirewallPolicyRequest) (FirewallPolicy, error)
 	DeleteFirewallPolicy(ctx context.Context, workspace, uid string) error

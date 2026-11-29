@@ -80,7 +80,7 @@ SSH into a workspace VM:
 rumpty ssh <vm>
 ```
 
-Back up a local folder to object storage — the bucket is created automatically on first run, and repeat runs only transfer changes:
+Back up a local folder to object storage, or copy one file in either direction with `bucket cp` — the bucket is created automatically on first run, and repeat sync runs only transfer changes:
 
 ```sh
 rumpty sync ~/sales-reports my-backups

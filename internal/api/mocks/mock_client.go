@@ -116,6 +116,21 @@ func (mr *MockClientAPIMockRecorder) AttachVolume(ctx, workspace, volumeUID, vmU
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AttachVolume", reflect.TypeOf((*MockClientAPI)(nil).AttachVolume), ctx, workspace, volumeUID, vmUID)
 }
 
+// CompleteAssetUpload mocks base method.
+func (m *MockClientAPI) CompleteAssetUpload(ctx context.Context, workspace, objectUID string) (api.AssetObject, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CompleteAssetUpload", ctx, workspace, objectUID)
+	ret0, _ := ret[0].(api.AssetObject)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CompleteAssetUpload indicates an expected call of CompleteAssetUpload.
+func (mr *MockClientAPIMockRecorder) CompleteAssetUpload(ctx, workspace, objectUID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CompleteAssetUpload", reflect.TypeOf((*MockClientAPI)(nil).CompleteAssetUpload), ctx, workspace, objectUID)
+}
+
 // CreateAPIKey mocks base method.
 func (m *MockClientAPI) CreateAPIKey(ctx context.Context, req api.CreateAPIKeyRequest) (api.CreateAPIKeyResult, error) {
 	m.ctrl.T.Helper()
@@ -159,6 +174,21 @@ func (m *MockClientAPI) CreateAssetBucket(ctx context.Context, workspace string,
 func (mr *MockClientAPIMockRecorder) CreateAssetBucket(ctx, workspace, req, idempotency any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAssetBucket", reflect.TypeOf((*MockClientAPI)(nil).CreateAssetBucket), ctx, workspace, req, idempotency)
+}
+
+// CreateAssetUpload mocks base method.
+func (m *MockClientAPI) CreateAssetUpload(ctx context.Context, workspace, bucketUID string, req *api.CreateAssetUploadRequest) (api.AssetUploadResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateAssetUpload", ctx, workspace, bucketUID, req)
+	ret0, _ := ret[0].(api.AssetUploadResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateAssetUpload indicates an expected call of CreateAssetUpload.
+func (mr *MockClientAPIMockRecorder) CreateAssetUpload(ctx, workspace, bucketUID, req any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAssetUpload", reflect.TypeOf((*MockClientAPI)(nil).CreateAssetUpload), ctx, workspace, bucketUID, req)
 }
 
 // CreateCluster mocks base method.
