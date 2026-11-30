@@ -88,6 +88,7 @@ type DeploymentLogLine struct {
 	RunUID     string `json:"run_uid"`
 	Step       string `json:"step,omitempty"`
 	Stream     string `json:"stream,omitempty"`
+	Instance   string `json:"instance,omitempty"`
 	Message    string `json:"message"`
 	OccurredAt string `json:"occurred_at"`
 }

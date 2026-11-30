@@ -154,3 +154,9 @@ func TestDeployLogs_usageErrors(t *testing.T) {
 	_, _, err = runDeploy(t, nil, "logs", "my-app", "-o", "yaml")
 	require.ErrorContains(t, err, "unknown output format")
 }
+
+func TestDeployLogs_appCantTakeARun(t *testing.T) {
+	_, _, err := runDeploy(t, nil, "logs", "my-app", "--app", "--run", "01a1edf7")
+	require.ErrorContains(t, err, "can't be combined with --run")
+	assert.True(t, config.IsUsageError(err))
+}
