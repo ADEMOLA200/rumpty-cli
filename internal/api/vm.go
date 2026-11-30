@@ -105,3 +105,31 @@ func (c *Client) UnexposeVMApp(ctx context.Context, workspace, vmUID, app string
 func NewIdempotencyKey() string {
 	return fmt.Sprintf("rumpty-cli-%d", time.Now().UnixNano())
 }
+
+// VMDetail is one VM as GET /v1/vms/:uid returns it.
+type VMDetail struct {
+	VM
+	DesiredStatus string       `json:"desired_status,omitempty"`
+	Desktop       bool         `json:"desktop,omitempty"`
+	PrivateIP     string       `json:"private_ip,omitempty"`
+	GuestUsername string       `json:"guest_username,omitempty"`
+	ExpiresAt     *string      `json:"expires_at,omitempty"`
+	Usage         *VMDiskUsage `json:"usage,omitempty"`
+	SSHKeys       []SSHKey     `json:"ssh_keys,omitempty"`
+	CreatedAt     string       `json:"created_at,omitempty"`
+}
+
+// VMDiskUsage is the guest-reported usage of the VM's root filesystem.
+type VMDiskUsage struct {
+	TotalBytes  uint64  `json:"total_bytes"`
+	UsedBytes   uint64  `json:"used_bytes"`
+	UsedPercent float64 `json:"used_percent"`
+	SampledAt   string  `json:"sampled_at,omitempty"`
+	Stale       bool    `json:"stale"`
+}
+
+func (c *Client) GetVM(ctx context.Context, workspace, vmUID string) (VMDetail, error) {
+	var data VMDetail
+	err := c.getWithOptions(ctx, vmPath(vmUID, ""), &data, workspaceRequestOptions(workspace, ""))
+	return data, err
+}
