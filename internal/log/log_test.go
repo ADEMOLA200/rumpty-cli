@@ -41,8 +41,6 @@ func TestParseLevel(t *testing.T) {
 }
 
 func TestConfigure_levels(t *testing.T) {
-	t.Parallel()
-
 	tests := []struct {
 		name      string
 		level     string
@@ -64,7 +62,6 @@ func TestConfigure_levels(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
 			var buf bytes.Buffer
 			require.NoError(t, log.Configure(tt.level, &buf))
 			tt.logFn("rumpty-test-line")
@@ -78,7 +75,6 @@ func TestConfigure_levels(t *testing.T) {
 }
 
 func TestConfigure_nilWriterUsesStderr(t *testing.T) {
-	t.Parallel()
 	require.NoError(t, log.Configure("warn", nil))
 	log.Warn("configured")
 }
@@ -91,7 +87,6 @@ func TestConfigure_invalidLevel(t *testing.T) {
 }
 
 func TestConfigure_debugAddsSource(t *testing.T) {
-	t.Parallel()
 	var buf bytes.Buffer
 	require.NoError(t, log.Configure("debug", &buf))
 	log.Debug("with-source")
