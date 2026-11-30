@@ -27,6 +27,15 @@ jobs:
           NUMBER: ${{ github.event.pull_request.number }}
           LIMIT: 2
         run: |
+          # author_association reads CONTRIBUTOR for members whose org
+          # membership is private, so check the author's repo permission too.
+          permission="$(gh api "repos/$REPO/collaborators/$AUTHOR/permission" --jq .permission 2>/dev/null || true)"
+          case "$permission" in
+            admin|maintain|write)
+              echo "$AUTHOR has $permission access; no limit"
+              exit 0
+              ;;
+          esac
           open="$(gh pr list --repo "$REPO" --author "$AUTHOR" --state open --limit 100 --json number --jq 'length')"
           echo "$AUTHOR has $open open pull requests (limit $LIMIT)"
           if [ "$open" -le "$LIMIT" ]; then
