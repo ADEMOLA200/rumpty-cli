@@ -696,6 +696,21 @@ func (mr *MockClientAPIMockRecorder) ListFirewallPolicies(ctx, workspace any) *g
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListFirewallPolicies", reflect.TypeOf((*MockClientAPI)(nil).ListFirewallPolicies), ctx, workspace)
 }
 
+// ListImages mocks base method.
+func (m *MockClientAPI) ListImages(ctx context.Context) ([]api.Image, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListImages", ctx)
+	ret0, _ := ret[0].([]api.Image)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListImages indicates an expected call of ListImages.
+func (mr *MockClientAPIMockRecorder) ListImages(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListImages", reflect.TypeOf((*MockClientAPI)(nil).ListImages), ctx)
+}
+
 // ListInvitations mocks base method.
 func (m *MockClientAPI) ListInvitations(ctx context.Context, workspaceUID, workspaceSlug string) ([]api.WorkspaceInvitation, error) {
 	m.ctrl.T.Helper()
@@ -739,6 +754,21 @@ func (m *MockClientAPI) ListLoadBalancers(ctx context.Context, workspace string)
 func (mr *MockClientAPIMockRecorder) ListLoadBalancers(ctx, workspace any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListLoadBalancers", reflect.TypeOf((*MockClientAPI)(nil).ListLoadBalancers), ctx, workspace)
+}
+
+// ListPlans mocks base method.
+func (m *MockClientAPI) ListPlans(ctx context.Context) ([]api.Plan, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListPlans", ctx)
+	ret0, _ := ret[0].([]api.Plan)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListPlans indicates an expected call of ListPlans.
+func (mr *MockClientAPIMockRecorder) ListPlans(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListPlans", reflect.TypeOf((*MockClientAPI)(nil).ListPlans), ctx)
 }
 
 // ListSSHKeys mocks base method.
@@ -829,6 +859,21 @@ func (m *MockClientAPI) ListWorkspaces(ctx context.Context) ([]api.Workspace, er
 func (mr *MockClientAPIMockRecorder) ListWorkspaces(ctx any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListWorkspaces", reflect.TypeOf((*MockClientAPI)(nil).ListWorkspaces), ctx)
+}
+
+// ListZones mocks base method.
+func (m *MockClientAPI) ListZones(ctx context.Context) ([]api.Zone, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListZones", ctx)
+	ret0, _ := ret[0].([]api.Zone)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListZones indicates an expected call of ListZones.
+func (mr *MockClientAPIMockRecorder) ListZones(ctx any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListZones", reflect.TypeOf((*MockClientAPI)(nil).ListZones), ctx)
 }
 
 // Logout mocks base method.
