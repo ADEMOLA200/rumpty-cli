@@ -15,7 +15,7 @@ func newDeployCmd(rt *app.Runtime) *cobra.Command {
 		Short: "Inspect your deployments",
 		Long:  "List and inspect the deployments running on RumptyCloud.",
 		Example: `  rumpty deploy ls
-  rumpty deploy ls -o json`,
+  rumpty deploy logs my-app`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) > 0 {
 				return config.NewUsageError("unknown command %q for %q", args[0], "rumpty deploy")
@@ -23,7 +23,7 @@ func newDeployCmd(rt *app.Runtime) *cobra.Command {
 			return cmd.Help()
 		},
 	}
-	cmd.AddCommand(newDeployLsCmd(rt))
+	cmd.AddCommand(newDeployLsCmd(rt), newDeployRunsCmd(rt), newDeployLogsCmd(rt))
 	return cmd
 }
 
@@ -44,6 +44,55 @@ func newDeployLsCmd(rt *app.Runtime) *cobra.Command {
 				return config.NewUsageError("%v", err)
 			}
 			return deploy.Ls(cmd.Context(), rt, format)
+		},
+	}
+	addOutputFlag(cmd, &output)
+	return cmd
+}
+
+func newDeployLogsCmd(rt *app.Runtime) *cobra.Command {
+	var output, run string
+	cmd := &cobra.Command{
+		Use:   "logs <deployment>",
+		Short: "Show the build and deploy log of a deployment's latest run",
+		Long:  "Show the build and deploy log of a deployment's latest run, or of an earlier run with --run. The deployment can be given by name, slug or uid.",
+		Example: `  rumpty deploy logs my-app
+  rumpty deploy logs my-app --run 01a1edf7-2a97
+  rumpty deploy logs my-app -o json`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			format, err := outputFormat(output)
+			if err != nil {
+				return err
+			}
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return deploy.Logs(cmd.Context(), rt, args[0], run, format)
+		},
+	}
+	cmd.Flags().StringVar(&run, "run", "", "Run id from `rumpty deploy runs`, or its first 8+ characters (default: the latest run)")
+	addOutputFlag(cmd, &output)
+	return cmd
+}
+
+func newDeployRunsCmd(rt *app.Runtime) *cobra.Command {
+	var output string
+	cmd := &cobra.Command{
+		Use:   "runs <deployment>",
+		Short: "List a deployment's builds and deploys, newest first",
+		Example: `  rumpty deploy runs my-app
+  rumpty deploy runs my-app -o json`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			format, err := outputFormat(output)
+			if err != nil {
+				return err
+			}
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return deploy.Runs(cmd.Context(), rt, args[0], format)
 		},
 	}
 	addOutputFlag(cmd, &output)

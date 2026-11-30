@@ -32,6 +32,8 @@ type ClientAPI interface {
 	RemoveLoadBalancerTarget(ctx context.Context, workspace, uid, vmUID, idempotency string) (LoadBalancerOperationResult, error)
 	GetOperation(ctx context.Context, workspace, operationID string) (Operation, error)
 	ListDeployments(ctx context.Context, workspace string) ([]Deployment, error)
+	ListDeploymentRuns(ctx context.Context, workspace, deploymentUID string) ([]DeploymentRun, error)
+	ListDeploymentRunLogs(ctx context.Context, workspace, deploymentUID, runUID string) ([]DeploymentLogLine, error)
 	ListAssetBuckets(ctx context.Context, workspace string) ([]AssetBucket, error)
 	CreateAssetBucket(ctx context.Context, workspace string, req CreateAssetBucketRequest, idempotency string) (AssetBucketOperationResult, error)
 	CreateAssetAccessKey(ctx context.Context, workspace, bucketUID string, req CreateAssetAccessKeyRequest) (CreateAssetAccessKeyResult, error)

@@ -681,6 +681,36 @@ func (mr *MockClientAPIMockRecorder) ListDatabases(ctx, workspace any) *gomock.C
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListDatabases", reflect.TypeOf((*MockClientAPI)(nil).ListDatabases), ctx, workspace)
 }
 
+// ListDeploymentRunLogs mocks base method.
+func (m *MockClientAPI) ListDeploymentRunLogs(ctx context.Context, workspace, deploymentUID, runUID string) ([]api.DeploymentLogLine, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListDeploymentRunLogs", ctx, workspace, deploymentUID, runUID)
+	ret0, _ := ret[0].([]api.DeploymentLogLine)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListDeploymentRunLogs indicates an expected call of ListDeploymentRunLogs.
+func (mr *MockClientAPIMockRecorder) ListDeploymentRunLogs(ctx, workspace, deploymentUID, runUID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListDeploymentRunLogs", reflect.TypeOf((*MockClientAPI)(nil).ListDeploymentRunLogs), ctx, workspace, deploymentUID, runUID)
+}
+
+// ListDeploymentRuns mocks base method.
+func (m *MockClientAPI) ListDeploymentRuns(ctx context.Context, workspace, deploymentUID string) ([]api.DeploymentRun, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListDeploymentRuns", ctx, workspace, deploymentUID)
+	ret0, _ := ret[0].([]api.DeploymentRun)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListDeploymentRuns indicates an expected call of ListDeploymentRuns.
+func (mr *MockClientAPIMockRecorder) ListDeploymentRuns(ctx, workspace, deploymentUID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListDeploymentRuns", reflect.TypeOf((*MockClientAPI)(nil).ListDeploymentRuns), ctx, workspace, deploymentUID)
+}
+
 // ListDeployments mocks base method.
 func (m *MockClientAPI) ListDeployments(ctx context.Context, workspace string) ([]api.Deployment, error) {
 	m.ctrl.T.Helper()
