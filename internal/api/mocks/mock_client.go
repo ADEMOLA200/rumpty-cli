@@ -471,6 +471,21 @@ func (mr *MockClientAPIMockRecorder) GetCluster(ctx, workspace, uid any) *gomock
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCluster", reflect.TypeOf((*MockClientAPI)(nil).GetCluster), ctx, workspace, uid)
 }
 
+// GetDeploymentRun mocks base method.
+func (m *MockClientAPI) GetDeploymentRun(ctx context.Context, workspace, deploymentUID, runUID string) (api.DeploymentRun, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetDeploymentRun", ctx, workspace, deploymentUID, runUID)
+	ret0, _ := ret[0].(api.DeploymentRun)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetDeploymentRun indicates an expected call of GetDeploymentRun.
+func (mr *MockClientAPIMockRecorder) GetDeploymentRun(ctx, workspace, deploymentUID, runUID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetDeploymentRun", reflect.TypeOf((*MockClientAPI)(nil).GetDeploymentRun), ctx, workspace, deploymentUID, runUID)
+}
+
 // GetFirewallPolicy mocks base method.
 func (m *MockClientAPI) GetFirewallPolicy(ctx context.Context, workspace, policyUID string) (api.FirewallPolicy, error) {
 	m.ctrl.T.Helper()
@@ -1110,6 +1125,34 @@ func (m *MockClientAPI) StopVM(ctx context.Context, workspace, vmUID, idempotenc
 func (mr *MockClientAPIMockRecorder) StopVM(ctx, workspace, vmUID, idempotency any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "StopVM", reflect.TypeOf((*MockClientAPI)(nil).StopVM), ctx, workspace, vmUID, idempotency)
+}
+
+// StreamDeploymentAppLogs mocks base method.
+func (m *MockClientAPI) StreamDeploymentAppLogs(ctx context.Context, workspace, deploymentUID, sessionID string, onSession func(string), onLine func(api.DeploymentLogLine)) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "StreamDeploymentAppLogs", ctx, workspace, deploymentUID, sessionID, onSession, onLine)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// StreamDeploymentAppLogs indicates an expected call of StreamDeploymentAppLogs.
+func (mr *MockClientAPIMockRecorder) StreamDeploymentAppLogs(ctx, workspace, deploymentUID, sessionID, onSession, onLine any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "StreamDeploymentAppLogs", reflect.TypeOf((*MockClientAPI)(nil).StreamDeploymentAppLogs), ctx, workspace, deploymentUID, sessionID, onSession, onLine)
+}
+
+// StreamDeploymentRunLogs mocks base method.
+func (m *MockClientAPI) StreamDeploymentRunLogs(ctx context.Context, workspace, deploymentUID, runUID string, onLine func(api.DeploymentLogLine)) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "StreamDeploymentRunLogs", ctx, workspace, deploymentUID, runUID, onLine)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// StreamDeploymentRunLogs indicates an expected call of StreamDeploymentRunLogs.
+func (mr *MockClientAPIMockRecorder) StreamDeploymentRunLogs(ctx, workspace, deploymentUID, runUID, onLine any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "StreamDeploymentRunLogs", reflect.TypeOf((*MockClientAPI)(nil).StreamDeploymentRunLogs), ctx, workspace, deploymentUID, runUID, onLine)
 }
 
 // UnexposeVMApp mocks base method.

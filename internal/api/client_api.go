@@ -34,6 +34,9 @@ type ClientAPI interface {
 	ListDeployments(ctx context.Context, workspace string) ([]Deployment, error)
 	ListDeploymentRuns(ctx context.Context, workspace, deploymentUID string) ([]DeploymentRun, error)
 	ListDeploymentRunLogs(ctx context.Context, workspace, deploymentUID, runUID string) ([]DeploymentLogLine, error)
+	GetDeploymentRun(ctx context.Context, workspace, deploymentUID, runUID string) (DeploymentRun, error)
+	StreamDeploymentRunLogs(ctx context.Context, workspace, deploymentUID, runUID string, onLine func(DeploymentLogLine)) error
+	StreamDeploymentAppLogs(ctx context.Context, workspace, deploymentUID, sessionID string, onSession func(string), onLine func(DeploymentLogLine)) error
 	ListAssetBuckets(ctx context.Context, workspace string) ([]AssetBucket, error)
 	CreateAssetBucket(ctx context.Context, workspace string, req CreateAssetBucketRequest, idempotency string) (AssetBucketOperationResult, error)
 	CreateAssetAccessKey(ctx context.Context, workspace, bucketUID string, req CreateAssetAccessKeyRequest) (CreateAssetAccessKeyResult, error)
