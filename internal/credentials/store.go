@@ -1,6 +1,8 @@
 package credentials
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,6 +17,9 @@ type File struct {
 	APIURL          string `json:"api_url,omitempty"`
 	Token           string `json:"token,omitempty"`
 	TokenInKeychain bool   `json:"token_in_keychain,omitempty"`
+	// KeychainAccount names the keychain item this directory's token is in.
+	// Files written before it existed shared the "api-key" item.
+	KeychainAccount string `json:"keychain_account,omitempty"`
 	Username        string `json:"username,omitempty"`
 }
 
@@ -37,6 +42,45 @@ func Dir() (string, error) {
 	return filepath.Join(home, ".config", "rumpty"), nil
 }
 
+// APIKeyAccount is the keychain account holding this config directory's login.
+// The default directory (~/.config/rumpty) keeps the original "api-key" name so
+// existing logins keep working; any other directory gets its own account, so
+// logging in or out there leaves the main login alone.
+func APIKeyAccount() string {
+	dir, err := Dir()
+	if err != nil {
+		return apiKeyAccount
+	}
+	dir = resolvePath(dir)
+	if home, err := os.UserHomeDir(); err == nil && dir == resolvePath(filepath.Join(home, ".config", "rumpty")) {
+		return apiKeyAccount
+	}
+	sum := sha256.Sum256([]byte(dir))
+	return apiKeyAccount + "-" + hex.EncodeToString(sum[:8])
+}
+
+// resolvePath makes path absolute and resolves symlinks in the part of it that
+// exists, so one directory always maps to one keychain account.
+func resolvePath(path string) string {
+	if abs, err := filepath.Abs(path); err == nil {
+		path = abs
+	}
+	path = filepath.Clean(path)
+	var rest []string
+	for dir := path; ; dir = filepath.Dir(dir) {
+		if real, err := filepath.EvalSymlinks(dir); err == nil {
+			for i := len(rest) - 1; i >= 0; i-- {
+				real = filepath.Join(real, rest[i])
+			}
+			return real
+		}
+		if filepath.Dir(dir) == dir {
+			return path
+		}
+		rest = append(rest, filepath.Base(dir))
+	}
+}
+
 func Load() (File, error) {
 	path, err := Path()
 	if err != nil {
@@ -56,14 +100,43 @@ func Load() (File, error) {
 	if err := json.Unmarshal(data, &creds); err != nil {
 		return File{}, fmt.Errorf("parse credentials: %w", err)
 	}
+	account := APIKeyAccount()
 	switch {
-	case creds.TokenInKeychain:
+	case creds.KeychainAccount != "":
+		// Only this directory's own item is read. A missing item, or a file
+		// copied from another directory, means not logged in.
+		if creds.KeychainAccount == account {
+			creds.Token, _ = LoadSecret(account)
+		}
+	case creds.TokenInKeychain && account == apiKeyAccount:
 		creds.Token, _ = LoadSecret(apiKeyAccount)
+		if creds.Token != "" {
+			_ = Save(creds)
+		}
+	case creds.TokenInKeychain:
+		// Written by a version that kept every directory's login in the
+		// shared "api-key" item. Move it to this directory's own item once;
+		// Save records the account, so this never runs again here.
+		token, ok := LoadSecret(apiKeyAccount)
+		switch {
+		case ok && StoreSecret(account, token):
+			creds.Token = token
+			_ = Save(creds)
+		case ok:
+			// The keychain took the read but not the write: use the token for
+			// this run without writing it anywhere else.
+			creds.Token = token
+		case KeychainAvailable():
+			// Nothing to migrate. Record that this directory isn't logged in
+			// so a later login in the default directory isn't picked up here.
+			_ = Save(File{APIURL: creds.APIURL, Username: creds.Username})
+		}
 	case creds.Token != "" && KeychainAvailable():
 		// Move a token saved by an older version into the keychain.
 		_ = Save(creds)
 	}
 	creds.TokenInKeychain = false
+	creds.KeychainAccount = ""
 	return creds, nil
 }
 
@@ -75,11 +148,18 @@ func Save(creds File) error {
 		return err
 	}
 	creds.TokenInKeychain = false
-	if creds.Token != "" && StoreSecret(apiKeyAccount, creds.Token) {
+	creds.KeychainAccount = ""
+	account := APIKeyAccount()
+	if creds.Token != "" && StoreSecret(account, creds.Token) {
 		creds.Token = ""
-		creds.TokenInKeychain = true
+		creds.KeychainAccount = account
+		// Older versions only know token_in_keychain and read "api-key".
+		// Set it only when that is this directory's item, so an older CLI
+		// in another directory sees "not logged in" instead of the main
+		// login.
+		creds.TokenInKeychain = account == apiKeyAccount
 	} else {
-		DeleteSecret(apiKeyAccount)
+		DeleteSecret(account)
 	}
 	data, err := json.MarshalIndent(creds, "", "  ")
 	if err != nil {
@@ -94,7 +174,7 @@ func Save(creds File) error {
 }
 
 func Clear() error {
-	DeleteSecret(apiKeyAccount)
+	DeleteSecret(APIKeyAccount())
 	path, err := Path()
 	if err != nil {
 		return err
