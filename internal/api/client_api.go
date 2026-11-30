@@ -37,6 +37,13 @@ type ClientAPI interface {
 	GetDeploymentRun(ctx context.Context, workspace, deploymentUID, runUID string) (DeploymentRun, error)
 	StreamDeploymentRunLogs(ctx context.Context, workspace, deploymentUID, runUID string, onLine func(DeploymentLogLine)) error
 	StreamDeploymentAppLogs(ctx context.Context, workspace, deploymentUID, sessionID string, onSession func(string), onLine func(DeploymentLogLine)) error
+	ListDeploymentEnvVars(ctx context.Context, workspace, deploymentUID string) ([]DeploymentEnvVar, error)
+	RevealDeploymentEnvVar(ctx context.Context, workspace, deploymentUID, envUID string) (DeploymentEnvVar, error)
+	SetDeploymentEnvVar(ctx context.Context, workspace, deploymentUID string, req SetDeploymentEnvVarRequest) (DeploymentEnvVar, error)
+	DeleteDeploymentEnvVar(ctx context.Context, workspace, deploymentUID, envUID string) error
+	ApplyDeploymentEnv(ctx context.Context, workspace, deploymentUID, idempotency string) (DeploymentOperation, error)
+	Redeploy(ctx context.Context, workspace, deploymentUID, idempotency string) (DeploymentOperation, error)
+	RestartDeployment(ctx context.Context, workspace, deploymentUID, idempotency string) (DeploymentOperation, error)
 	ListAssetBuckets(ctx context.Context, workspace string) ([]AssetBucket, error)
 	CreateAssetBucket(ctx context.Context, workspace string, req CreateAssetBucketRequest, idempotency string) (AssetBucketOperationResult, error)
 	CreateAssetAccessKey(ctx context.Context, workspace, bucketUID string, req CreateAssetAccessKeyRequest) (CreateAssetAccessKeyResult, error)
