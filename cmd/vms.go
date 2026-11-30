@@ -36,7 +36,7 @@ func newVMsCmd(rt *app.Runtime) *cobra.Command {
 		newVMLifecycleCmd(rt, "start", "Start a stopped VM", vm.Start),
 		newVMLifecycleCmd(rt, "stop", "Stop a running VM", vm.Stop),
 		newVMLifecycleCmd(rt, "reboot", "Reboot a VM", vm.Reboot),
-		newVMLifecycleCmd(rt, "delete", "Delete a VM", vm.Delete),
+		newVMDeleteCmd(rt),
 		newVMExposeCmd(rt),
 	)
 
@@ -104,6 +104,26 @@ func newVMListCmd(rt *app.Runtime) *cobra.Command {
 		},
 	}
 	addOutputFlag(cmd, &output)
+	return cmd
+}
+
+func newVMDeleteCmd(rt *app.Runtime) *cobra.Command {
+	var yes bool
+	cmd := &cobra.Command{
+		Use:   "delete <vm>",
+		Short: "Delete a VM (asks you to type its name first)",
+		Example: `  rumpty vm delete test-vm --ws production-team-019e2b95
+  rumpty vm delete test-vm --yes`,
+		Args:              cobra.ExactArgs(1),
+		ValidArgsFunction: completeVMNames(rt),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return vm.Delete(cmd.Context(), rt, args[0], yes)
+		},
+	}
+	cmd.Flags().BoolVar(&yes, "yes", false, "Skip the confirmation prompt")
 	return cmd
 }
 
