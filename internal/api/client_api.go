@@ -44,6 +44,7 @@ type ClientAPI interface {
 	ApplyDeploymentEnv(ctx context.Context, workspace, deploymentUID, idempotency string) (DeploymentOperation, error)
 	Redeploy(ctx context.Context, workspace, deploymentUID, idempotency string) (DeploymentOperation, error)
 	RestartDeployment(ctx context.Context, workspace, deploymentUID, idempotency string) (DeploymentOperation, error)
+	RollbackDeployment(ctx context.Context, workspace, deploymentUID, runUID, idempotency string) (DeploymentOperation, error)
 	ListAssetBuckets(ctx context.Context, workspace string) ([]AssetBucket, error)
 	CreateAssetBucket(ctx context.Context, workspace string, req CreateAssetBucketRequest, idempotency string) (AssetBucketOperationResult, error)
 	CreateAssetAccessKey(ctx context.Context, workspace, bucketUID string, req CreateAssetAccessKeyRequest) (CreateAssetAccessKeyResult, error)

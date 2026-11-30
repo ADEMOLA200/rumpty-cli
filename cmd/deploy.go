@@ -32,7 +32,7 @@ func newDeployCmd(rt *app.Runtime) *cobra.Command {
 			return cmd.Help()
 		},
 	}
-	cmd.AddCommand(newDeployLsCmd(rt), newDeployRunsCmd(rt), newDeployLogsCmd(rt), newDeployEnvCmd(rt), newDeployRedeployCmd(rt), newDeployRestartCmd(rt))
+	cmd.AddCommand(newDeployLsCmd(rt), newDeployRunsCmd(rt), newDeployLogsCmd(rt), newDeployEnvCmd(rt), newDeployRedeployCmd(rt), newDeployRollbackCmd(rt), newDeployRestartCmd(rt))
 	return cmd
 }
 
@@ -279,4 +279,40 @@ func newDeployRestartCmd(rt *app.Runtime) *cobra.Command {
 			return deploy.Restart(cmd.Context(), rt, args[0])
 		},
 	}
+}
+
+func newDeployRollbackCmd(rt *app.Runtime) *cobra.Command {
+	var output, run string
+	var yes, follow bool
+	cmd := &cobra.Command{
+		Use:   "rollback <deployment> --run <id>",
+		Short: "Deploy an earlier run again, without rebuilding",
+		Long: `Deploy the image an earlier run built, without rebuilding, to go back to a version that worked.
+Find the run with rumpty deploy runs. It asks for confirmation; --yes skips it, and without a terminal --yes is required.
+Runs whose image has been cleaned up can't be rolled back to.`,
+		Example: `  rumpty deploy runs my-app
+  rumpty deploy rollback my-app --run 01a22b8f-39b5
+  rumpty deploy rollback my-app --run 01a22b8f-39b5 --yes --follow`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			format, err := outputFormat(output)
+			if err != nil {
+				return err
+			}
+			if strings.TrimSpace(run) == "" {
+				return config.NewUsageError("--run is required; see `rumpty deploy runs %s`", args[0])
+			}
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			// Ctrl-C at the prompt exits as usual; Rollback catches it only
+			// while following the deploy.
+			return deploy.Rollback(cmd.Context(), rt, args[0], run, yes, follow, format)
+		},
+	}
+	cmd.Flags().StringVar(&run, "run", "", "Run to go back to, from `rumpty deploy runs` (its id or first 8+ characters)")
+	cmd.Flags().BoolVar(&yes, "yes", false, "Skip the confirmation prompt")
+	cmd.Flags().BoolVarP(&follow, "follow", "f", false, "Stream the deploy until it finishes")
+	addOutputFlag(cmd, &output)
+	return cmd
 }
