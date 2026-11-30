@@ -87,3 +87,11 @@ func (c *Client) RestartDeployment(ctx context.Context, workspace, deploymentUID
 	err := c.post(ctx, deploymentPath(deploymentUID, "restart"), struct{}{}, &data, workspaceRequestOptions(workspace, idempotency))
 	return data, err
 }
+
+// RollbackDeployment deploys an earlier run's image again, without
+// rebuilding. It starts a new run.
+func (c *Client) RollbackDeployment(ctx context.Context, workspace, deploymentUID, runUID, idempotency string) (DeploymentOperation, error) {
+	var data DeploymentOperation
+	err := c.post(ctx, deploymentPath(deploymentUID, "runs", runUID, "deploy"), struct{}{}, &data, workspaceRequestOptions(workspace, idempotency))
+	return data, err
+}

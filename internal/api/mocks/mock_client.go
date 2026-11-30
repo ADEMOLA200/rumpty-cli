@@ -1171,6 +1171,21 @@ func (mr *MockClientAPIMockRecorder) RevokeInvitation(ctx, workspaceUID, workspa
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RevokeInvitation", reflect.TypeOf((*MockClientAPI)(nil).RevokeInvitation), ctx, workspaceUID, workspaceSlug, invitationUID)
 }
 
+// RollbackDeployment mocks base method.
+func (m *MockClientAPI) RollbackDeployment(ctx context.Context, workspace, deploymentUID, runUID, idempotency string) (api.DeploymentOperation, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RollbackDeployment", ctx, workspace, deploymentUID, runUID, idempotency)
+	ret0, _ := ret[0].(api.DeploymentOperation)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RollbackDeployment indicates an expected call of RollbackDeployment.
+func (mr *MockClientAPIMockRecorder) RollbackDeployment(ctx, workspace, deploymentUID, runUID, idempotency any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RollbackDeployment", reflect.TypeOf((*MockClientAPI)(nil).RollbackDeployment), ctx, workspace, deploymentUID, runUID, idempotency)
+}
+
 // SetDeploymentEnvVar mocks base method.
 func (m *MockClientAPI) SetDeploymentEnvVar(ctx context.Context, workspace, deploymentUID string, req api.SetDeploymentEnvVarRequest) (api.DeploymentEnvVar, error) {
 	m.ctrl.T.Helper()
