@@ -105,10 +105,14 @@ func Unexpose(ctx context.Context, rt *app.Runtime, ref string, name string) err
 type operationWait struct {
 	timeout error
 	failed  error
+	maxWait time.Duration
 }
 
 func waitForOperation(ctx context.Context, rt *app.Runtime, operationID string, wait operationWait) error {
-	deadline := time.Now().Add(exposePollTimeout)
+	if wait.maxWait == 0 {
+		wait.maxWait = exposePollTimeout
+	}
+	deadline := time.Now().Add(wait.maxWait)
 	ticker := time.NewTicker(exposePollInterval)
 	defer ticker.Stop()
 

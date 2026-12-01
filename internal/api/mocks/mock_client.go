@@ -281,6 +281,21 @@ func (mr *MockClientAPIMockRecorder) CreateVM(ctx, workspace, req, idempotency a
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateVM", reflect.TypeOf((*MockClientAPI)(nil).CreateVM), ctx, workspace, req, idempotency)
 }
 
+// CreateVMSnapshot mocks base method.
+func (m *MockClientAPI) CreateVMSnapshot(ctx context.Context, workspace, vmUID, name, idempotency string) (api.VMOperationResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateVMSnapshot", ctx, workspace, vmUID, name, idempotency)
+	ret0, _ := ret[0].(api.VMOperationResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateVMSnapshot indicates an expected call of CreateVMSnapshot.
+func (mr *MockClientAPIMockRecorder) CreateVMSnapshot(ctx, workspace, vmUID, name, idempotency any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateVMSnapshot", reflect.TypeOf((*MockClientAPI)(nil).CreateVMSnapshot), ctx, workspace, vmUID, name, idempotency)
+}
+
 // CreateVolume mocks base method.
 func (m *MockClientAPI) CreateVolume(ctx context.Context, workspace string, req api.CreateVolumeRequest) (api.VolumeOperationResult, error) {
 	m.ctrl.T.Helper()

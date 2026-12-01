@@ -12,6 +12,7 @@ type ClientAPI interface {
 	GetVM(ctx context.Context, workspace, vmUID string) (VMDetail, error)
 	GetVMCurrentMetrics(ctx context.Context, workspace, vmUID string) (VMCurrentMetrics, error)
 	ListVMSnapshots(ctx context.Context, workspace, vmUID string) ([]VMSnapshot, error)
+	CreateVMSnapshot(ctx context.Context, workspace, vmUID, name, idempotency string) (VMOperationResult, error)
 	DeleteVMSnapshot(ctx context.Context, workspace, vmUID, snapshotUID, idempotency string) (VMOperationResult, error)
 	ListPlans(ctx context.Context) ([]Plan, error)
 	ListImages(ctx context.Context) ([]Image, error)
