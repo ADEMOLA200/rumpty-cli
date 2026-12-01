@@ -69,6 +69,51 @@ func snapshotSize(s *api.VMSnapshot) string {
 	return formatBytes(s.ConsumedBytes)
 }
 
+func CreateSnapshot(ctx context.Context, rt *app.Runtime, vmRef, name string) error {
+	started := time.Now()
+	if name == "" {
+		name = started.UTC().Format("snapshot-20060102-150405")
+	}
+	spin := term.StartSpinner(out(rt), "Finding "+vmRef)
+	defer spin.Stop()
+	target, err := Find(ctx, rt, vmRef)
+	if err != nil {
+		return err
+	}
+
+	spin.Update("Creating snapshot " + name)
+	workspace := strings.TrimSpace(rt.Config.Workspace)
+	result, err := rt.API().CreateVMSnapshot(ctx, workspace, target.UID, name, api.NewIdempotencyKey())
+	if err != nil {
+		return fmt.Errorf("create snapshot %q of %s: %w", name, target.Slug, err)
+	}
+	opID := strings.TrimSpace(result.OperationID)
+	if opID == "" {
+		return fmt.Errorf("create snapshot %q of %s: response did not include an operation ID", name, target.Slug)
+	}
+	wait := operationWait{
+		timeout: fmt.Errorf("timed out waiting for snapshot %q of %s (operation %s)", name, target.Slug, opID),
+		failed:  fmt.Errorf("failed to create snapshot %q of %s (operation %s)", name, target.Slug, opID),
+		maxWait: lifecyclePollTimeout,
+	}
+	switch strings.ToLower(strings.TrimSpace(result.Status)) {
+	case "failed":
+		return wait.failed
+	case "succeeded":
+	default:
+		spin.Update("Waiting for snapshot " + name)
+		if err := waitForOperation(ctx, rt, opID, wait); err != nil {
+			return err
+		}
+	}
+
+	spin.Stop()
+	w := rt.Streams.Out
+	fmt.Fprintln(w, term.Success(w, fmt.Sprintf("Created snapshot %q of %s", name, target.Slug)+
+		term.Muted(w, " ("+formatElapsed(time.Since(started))+")")))
+	return nil
+}
+
 // DeleteSnapshot deletes one snapshot of a VM, found by the snapshot's name,
 // slug or uid, after confirming unless yes is set. Without a terminal it
 // refuses unless yes is set. Deletion is asynchronous, so it waits for the

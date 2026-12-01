@@ -100,6 +100,62 @@ func TestListSnapshots_apiError(t *testing.T) {
 	assert.Contains(t, err.Error(), "forbidden")
 }
 
+func TestCreateSnapshot_operationResult(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		result     api.VMOperationResult
+		poll       []string
+		requestErr error
+		wantErr    string
+	}{
+		{
+			name:   "still running",
+			result: api.VMOperationResult{OperationID: "op-1", Status: "queued"},
+			poll:   []string{"running", "succeeded"},
+		},
+		{
+			name:   "successful replay",
+			result: api.VMOperationResult{OperationID: "op-1", Status: "succeeded", IsReplay: true, IsCompleted: true},
+		},
+		{
+			name:    "failed replay",
+			result:  api.VMOperationResult{OperationID: "op-1", Status: "failed", IsReplay: true, IsCompleted: true},
+			wantErr: `failed to create snapshot "backup" of web (operation op-1)`,
+		},
+		{
+			name:    "operation fails",
+			result:  api.VMOperationResult{OperationID: "op-1", Status: "queued"},
+			poll:    []string{"failed"},
+			wantErr: `failed to create snapshot "backup" of web (operation op-1)`,
+		},
+		{name: "missing operation ID", wantErr: "response did not include an operation ID"},
+		{name: "request rejected", requestErr: errors.New("vm is not available for snapshots"), wantErr: "vm is not available for snapshots"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			mock := mocks.NewMockClientAPI(gomock.NewController(t))
+			find := mock.EXPECT().ListVMs(gomock.Any(), "acme").Return([]api.VM{{UID: "vm-1", Slug: "web"}}, nil)
+			previous := mock.EXPECT().CreateVMSnapshot(gomock.Any(), "acme", "vm-1", "backup", gomock.Not("")).After(find).Return(tc.result, tc.requestErr)
+			for _, status := range tc.poll {
+				previous = mock.EXPECT().GetOperation(gomock.Any(), "acme", "op-1").After(previous).Return(api.Operation{Status: status}, nil)
+			}
+			var out bytes.Buffer
+			rt := &app.Runtime{
+				Config:    &config.Config{Workspace: "acme"},
+				Streams:   term.Streams{Out: &out, ErrOut: io.Discard},
+				APIClient: mock,
+			}
+			err := vm.CreateSnapshot(context.Background(), rt, "web", "backup")
+			if tc.wantErr != "" {
+				require.ErrorContains(t, err, tc.wantErr)
+				assert.Empty(t, out.String())
+				return
+			}
+			require.NoError(t, err)
+			assert.Contains(t, out.String(), `Created snapshot "backup" of web`)
+		})
+	}
+}
+
 func snapshotDeleteRuntime(t *testing.T, snapshots []api.VMSnapshot) (*app.Runtime, *mocks.MockClientAPI, *bytes.Buffer) {
 	t.Helper()
 	ctrl := gomock.NewController(t)

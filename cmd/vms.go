@@ -2,6 +2,8 @@ package commands
 
 import (
 	"context"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/spf13/cobra"
 
@@ -99,7 +101,33 @@ func newVMSnapshotCmd(rt *app.Runtime) *cobra.Command {
 			return cmd.Help()
 		},
 	}
-	cmd.AddCommand(newVMSnapshotListCmd(rt), newVMSnapshotDeleteCmd(rt))
+	cmd.AddCommand(newVMSnapshotListCmd(rt), newVMSnapshotCreateCmd(rt), newVMSnapshotDeleteCmd(rt))
+	return cmd
+}
+
+func newVMSnapshotCreateCmd(rt *app.Runtime) *cobra.Command {
+	var name string
+	cmd := &cobra.Command{
+		Use:               "create <vm>",
+		Short:             "Take a snapshot of a VM and wait for it to finish",
+		Example:           "  rumpty vm snapshot create test-vm8 --name before-upgrade --ws production-team-019e2b95",
+		Args:              exactArgs(1, "missing VM name"),
+		ValidArgsFunction: completeVMNames(rt),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			snapshotName := strings.TrimSpace(name)
+			if cmd.Flags().Changed("name") && snapshotName == "" {
+				return config.NewUsageError("--name must not be empty")
+			}
+			if utf8.RuneCountInString(snapshotName) > 100 {
+				return config.NewUsageError("--name must be at most 100 characters")
+			}
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return vm.CreateSnapshot(cmd.Context(), rt, args[0], snapshotName)
+		},
+	}
+	cmd.Flags().StringVar(&name, "name", "", "Snapshot name (defaults to a UTC timestamped name)")
 	return cmd
 }
 
