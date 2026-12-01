@@ -19,6 +19,8 @@ import (
 
 func TestVMMetrics_http(t *testing.T) {
 	const available = `{"vm_uid":"vm-1","available":true,"stale":false,"sampled_at":"2026-12-01T10:00:00Z","cpu_percent":0,"memory_percent":41.2,"disk_percent":20.1,"network_rx_bytes":9007199254740993,"network_tx_bytes":0}`
+	const network = `{"vm_uid":"vm-1","available":true,"stale":false,"sampled_at":"2026-12-01T10:00:00Z","network_rx_bytes":184549376,"network_tx_bytes":1536}`
+	const smallNetwork = `{"vm_uid":"vm-1","available":true,"stale":false,"sampled_at":"2026-12-01T10:00:00Z","network_rx_bytes":500}`
 	const stale = `{"vm_uid":"vm-1","available":true,"stale":true,"sampled_at":"2026-12-01T10:00:00Z","cpu_percent":0}`
 	const unavailable = `{"vm_uid":"vm-1","available":false,"stale":false,"sampled_at":"2026-12-01T10:00:00Z","unavailable_reason":"no metrics received yet"}`
 	for _, tc := range []struct {
@@ -30,9 +32,11 @@ func TestVMMetrics_http(t *testing.T) {
 	}{
 		{
 			name: "fresh", payload: available,
-			want: []string{"web-1", "CPU", "0.0%", "Memory", "41.2%", "Root disk", "20.1%", "Network received", "9007199254740993 B", "Network sent", "0 B", "2026-12-01T10:00:00Z"},
+			want: []string{"web-1", "CPU", "0.0%", "Memory", "41.2%", "Root disk", "20.1%", "Network received", "8388608.0GiB", "Network sent", "0 B", "2026-12-01T10:00:00Z"},
 			omit: []string{"stale"},
 		},
+		{name: "network units", payload: network, want: []string{"176MiB", "1.5KiB"}},
+		{name: "small network counter", payload: smallNetwork, want: []string{"500 B"}},
 		{name: "stale and partial", payload: stale, want: []string{"stale", "2026-12-01T10:00:00Z", "0.0%", "—"}, omit: []string{"0 B"}},
 		{name: "unavailable", payload: unavailable, want: []string{"Metrics unavailable for web-1", "no metrics received yet"}, omit: []string{"Sampled at", "CPU"}},
 		{name: "json with zeros", payload: available, asJSON: true},
