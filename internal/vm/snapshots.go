@@ -49,7 +49,7 @@ func ListSnapshots(ctx context.Context, rt *app.Runtime, ref string, format term
 	if err := table.Render(); err != nil {
 		return err
 	}
-	term.Summary(w, plural(len(snapshots), "snapshot", "snapshots"))
+	term.Summary(w, term.Plural(len(snapshots), "snapshot", "snapshots"))
 	return nil
 }
 

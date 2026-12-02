@@ -42,15 +42,8 @@ func List(ctx context.Context, rt *app.Runtime, format term.OutputFormat) error 
 		return err
 	}
 
-	term.Summary(w, plural(len(keys), "API key", "API keys"))
+	term.Summary(w, term.Plural(len(keys), "API key", "API keys"))
 	return nil
-}
-
-func plural(n int, one, many string) string {
-	if n == 1 {
-		return fmt.Sprintf("%d %s", n, one)
-	}
-	return fmt.Sprintf("%d %s", n, many)
 }
 func formatExpiry(k *api.APIKey) string {
 	if k.NeverExpires {

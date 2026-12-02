@@ -120,10 +120,10 @@ func currencySymbol(code string) string {
 
 func formatRuntime(mins int) string {
 	if mins%(24*60) == 0 {
-		return plural(mins/(24*60), "day", "days")
+		return term.Plural(mins/(24*60), "day", "days")
 	}
 	if mins%60 == 0 {
-		return plural(mins/60, "hour", "hours")
+		return term.Plural(mins/60, "hour", "hours")
 	}
-	return plural(mins, "minute", "minutes")
+	return term.Plural(mins, "minute", "minutes")
 }

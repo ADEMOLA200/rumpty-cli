@@ -34,6 +34,15 @@ func WriteJSON(w io.Writer, v any) error {
 	return enc.Encode(v)
 }
 
+// Plural returns n followed by one when n is 1 and by many otherwise,
+// such as "1 VM" or "3 VMs".
+func Plural(n int, one, many string) string {
+	if n == 1 {
+		return fmt.Sprintf("%d %s", n, one)
+	}
+	return fmt.Sprintf("%d %s", n, many)
+}
+
 // Summary prints a faint footer line such as "7 VMs · 6 running" on terminals.
 // Piped output gets no footer so it stays easy to parse.
 func Summary(w io.Writer, parts ...string) {

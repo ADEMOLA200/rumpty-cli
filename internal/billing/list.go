@@ -45,7 +45,7 @@ func List(ctx context.Context, rt *app.Runtime, format term.OutputFormat) error 
 	if err := table.Render(); err != nil {
 		return err
 	}
-	term.Summary(w, plural(len(invoices), "invoice", "invoices"))
+	term.Summary(w, term.Plural(len(invoices), "invoice", "invoices"))
 	return nil
 }
 
@@ -78,13 +78,6 @@ func fullDate(raw string) string {
 		return raw
 	}
 	return t.Format("Jan 2, 2006")
-}
-
-func plural(n int, one, many string) string {
-	if n == 1 {
-		return fmt.Sprintf("%d %s", n, one)
-	}
-	return fmt.Sprintf("%d %s", n, many)
 }
 
 func errOut(rt *app.Runtime) io.Writer {

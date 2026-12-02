@@ -55,7 +55,7 @@ func List(ctx context.Context, rt *app.Runtime, format term.OutputFormat) error 
 		return err
 	}
 
-	summary := []string{plural(len(vms), "VM", "VMs")}
+	summary := []string{term.Plural(len(vms), "VM", "VMs")}
 	for _, status := range order {
 		summary = append(summary, fmt.Sprintf("%d %s", counts[status], status))
 	}
@@ -74,13 +74,6 @@ func prettyImage(slug string) string {
 		name += " Desktop"
 	}
 	return name
-}
-
-func plural(n int, one, many string) string {
-	if n == 1 {
-		return fmt.Sprintf("%d %s", n, one)
-	}
-	return fmt.Sprintf("%d %s", n, many)
 }
 
 func formatPlan(v *api.VM) string {

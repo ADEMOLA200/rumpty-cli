@@ -47,7 +47,7 @@ func ListApps(ctx context.Context, rt *app.Runtime, ref string, format term.Outp
 	if err := table.Render(); err != nil {
 		return err
 	}
-	term.Summary(w, plural(len(apps), "exposed app", "exposed apps"))
+	term.Summary(w, term.Plural(len(apps), "exposed app", "exposed apps"))
 	return nil
 }
 

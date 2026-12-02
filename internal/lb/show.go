@@ -43,7 +43,7 @@ func List(ctx context.Context, rt *app.Runtime, format term.OutputFormat) error 
 	if err := table.Render(); err != nil {
 		return err
 	}
-	term.Summary(w, plural(len(lbs), "load balancer", "load balancers"))
+	term.Summary(w, term.Plural(len(lbs), "load balancer", "load balancers"))
 	return nil
 }
 
@@ -156,11 +156,4 @@ func orDefault(s, def string) string {
 		return s
 	}
 	return def
-}
-
-func plural(n int, one, many string) string {
-	if n == 1 {
-		return fmt.Sprintf("%d %s", n, one)
-	}
-	return fmt.Sprintf("%d %s", n, many)
 }
