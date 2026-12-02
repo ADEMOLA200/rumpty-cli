@@ -43,6 +43,7 @@ func newVMsCmd(rt *app.Runtime) *cobra.Command {
 		newVMLifecycleCmd(rt, "reboot", "Reboot a VM", vm.Reboot),
 		newVMDeleteCmd(rt),
 		newVMExposeCmd(rt),
+		newVMDomainCmd(rt),
 		newVMSnapshotCmd(rt),
 	)
 

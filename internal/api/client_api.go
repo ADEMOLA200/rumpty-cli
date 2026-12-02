@@ -18,6 +18,7 @@ type ClientAPI interface {
 	ListImages(ctx context.Context) ([]Image, error)
 	ListZones(ctx context.Context) ([]Zone, error)
 	ListVMApps(ctx context.Context, workspace, vmUID string) ([]VMApp, error)
+	ListVMCustomDomains(ctx context.Context, workspace, vmUID string) ([]VMCustomDomain, error)
 	CreateVM(ctx context.Context, workspace string, req *CreateVMRequest, idempotency string) (VMOperationResult, error)
 	StartVM(ctx context.Context, workspace, vmUID, idempotency string) (VMOperationResult, error)
 	StopVM(ctx context.Context, workspace, vmUID, idempotency string) (VMOperationResult, error)
