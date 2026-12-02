@@ -59,7 +59,7 @@ func Delete(ctx context.Context, rt *app.Runtime, ref string, yes bool) error {
 	}
 	spin.Stop()
 
-	fmt.Fprintln(w, term.Success(w, fmt.Sprintf("Deleted %s", target.Slug)+term.Muted(w, " ("+formatElapsed(time.Since(started))+")")))
+	fmt.Fprintln(w, term.Success(w, fmt.Sprintf("Deleted %s", target.Slug)+term.Muted(w, " ("+term.Elapsed(time.Since(started))+")")))
 	return nil
 }
 
@@ -95,14 +95,6 @@ func waitForDelete(ctx context.Context, rt *app.Runtime, workspace, operationID,
 		case <-ticker.C:
 		}
 	}
-}
-
-func formatElapsed(d time.Duration) string {
-	d = d.Round(time.Second)
-	if d < time.Minute {
-		return fmt.Sprintf("%ds", int(d.Seconds()))
-	}
-	return fmt.Sprintf("%dm%02ds", int(d.Minutes()), int(d.Seconds())%60)
 }
 
 func errOut(rt *app.Runtime) io.Writer {

@@ -110,7 +110,7 @@ func CreateSnapshot(ctx context.Context, rt *app.Runtime, vmRef, name string) er
 	spin.Stop()
 	w := rt.Streams.Out
 	fmt.Fprintln(w, term.Success(w, fmt.Sprintf("Created snapshot %q of %s", name, target.Slug)+
-		term.Muted(w, " ("+formatElapsed(time.Since(started))+")")))
+		term.Muted(w, " ("+term.Elapsed(time.Since(started))+")")))
 	return nil
 }
 
@@ -174,7 +174,7 @@ func DeleteSnapshot(ctx context.Context, rt *app.Runtime, vmRef, snapshotRef str
 	}
 	spin.Stop()
 	fmt.Fprintln(w, term.Success(w, fmt.Sprintf("Deleted snapshot %s of %s", label, target.Slug)+
-		term.Muted(w, " ("+formatElapsed(time.Since(started))+")")))
+		term.Muted(w, " ("+term.Elapsed(time.Since(started))+")")))
 	return nil
 }
 

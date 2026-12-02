@@ -73,7 +73,7 @@ func Create(ctx context.Context, rt *app.Runtime, name string, s *Settings) erro
 	spin.Stop()
 
 	w := rt.Streams.Out
-	fmt.Fprintln(w, rumptyterm.Success(w, fmt.Sprintf("Created load balancer %s %s", lbName(&lb), rumptyterm.Muted(w, "("+formatElapsed(time.Since(started))+")"))))
+	fmt.Fprintln(w, rumptyterm.Success(w, fmt.Sprintf("Created load balancer %s %s", lbName(&lb), rumptyterm.Muted(w, "("+rumptyterm.Elapsed(time.Since(started))+")"))))
 	fmt.Fprintf(w, "URL: %s\n", rumptyterm.Link(w, lb.URL))
 	fmt.Fprintf(w, "Targets: %s\n", targetNames(&lb))
 	fmt.Fprintln(w, rumptyterm.Muted(w, "Billed $2/month, hourly, until you delete it."))
@@ -129,7 +129,7 @@ func Update(ctx context.Context, rt *app.Runtime, ref string, s *Settings) error
 	spin.Stop()
 
 	w := rt.Streams.Out
-	fmt.Fprintln(w, rumptyterm.Success(w, fmt.Sprintf("Updated load balancer %s %s", lbName(&lb), rumptyterm.Muted(w, "("+formatElapsed(time.Since(started))+")"))))
+	fmt.Fprintln(w, rumptyterm.Success(w, fmt.Sprintf("Updated load balancer %s %s", lbName(&lb), rumptyterm.Muted(w, "("+rumptyterm.Elapsed(time.Since(started))+")"))))
 	return nil
 }
 
@@ -169,7 +169,7 @@ func Delete(ctx context.Context, rt *app.Runtime, ref string, yes bool) error {
 	spin.Stop()
 
 	w := rt.Streams.Out
-	fmt.Fprintln(w, rumptyterm.Success(w, fmt.Sprintf("Deleted load balancer %s %s", lbName(&target), rumptyterm.Muted(w, "("+formatElapsed(time.Since(started))+")"))))
+	fmt.Fprintln(w, rumptyterm.Success(w, fmt.Sprintf("Deleted load balancer %s %s", lbName(&target), rumptyterm.Muted(w, "("+rumptyterm.Elapsed(time.Since(started))+")"))))
 	return nil
 }
 

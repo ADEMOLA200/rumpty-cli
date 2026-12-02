@@ -111,14 +111,6 @@ func failureError(lb *api.LoadBalancer, action string) error {
 	return errors.New(msg)
 }
 
-func formatElapsed(d time.Duration) string {
-	d = d.Round(time.Second)
-	if d < time.Minute {
-		return fmt.Sprintf("%ds", int(d.Seconds()))
-	}
-	return fmt.Sprintf("%dm%02ds", int(d.Minutes()), int(d.Seconds())%60)
-}
-
 func out(rt *app.Runtime) io.Writer {
 	if rt.Streams.ErrOut != nil {
 		return rt.Streams.ErrOut
