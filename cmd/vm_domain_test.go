@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -18,13 +19,38 @@ import (
 )
 
 func TestVMDomainListHTTP(t *testing.T) {
-	const domains = `[{"uid":"domain-1","vm_uid":"vm-1","vm_app_uid":"vm-1","domain_name":"app.example.com","status":"pending","verification_txt":"rumpty-challenge","created_at":"2026-12-01T11:00:00Z"},{"uid":"domain-2","domain_name":"api.example.com","status":"failed","verification_txt":"rumpty-api","last_error":"DNS record not found","created_at":"2026-12-01T11:00:00Z"}]`
+	const domains = `[
+		{"uid":"domain-1","vm_uid":"vm-1","vm_app_uid":"vm-1","domain_name":"app.example.com","status":"pending","verification_txt":"app-token","created_at":"2026-12-01T11:00:00Z"},
+		{"uid":"domain-2","domain_name":"api.example.com","status":"failed","verification_txt":"api-token","last_error":"DNS record not found","created_at":"2026-12-01T11:00:00Z"},
+		{"uid":"domain-3","domain_name":"web.example.com","status":"verified","verification_txt":"web-token","created_at":"2026-12-01T11:00:00Z"}
+	]`
+	const active = `[{"uid":"domain-4","domain_name":"shop.example.com","status":"active","verification_txt":"shop-token","created_at":"2026-12-01T11:00:00Z"}]`
 	for _, tc := range []struct {
 		name, data string
 		json       bool
 		want       []string
+		omit       []string
+		summary    string
 	}{
-		{name: "table", data: domains, want: []string{"DOMAIN", "STATUS", "app.example.com", "pending", "api.example.com", "failed"}},
+		{
+			name: "table",
+			data: domains,
+			want: []string{
+				"DOMAIN", "STATUS", "TXT NAME", "TXT VALUE", "LAST ERROR",
+				"app.example.com", "pending", "rumpty-challenge.app.example.com", "app-token",
+				"api.example.com", "failed", "rumpty-challenge.api.example.com", "api-token", "DNS record not found",
+				"web.example.com", "verified",
+			},
+			omit:    []string{"rumpty-challenge.web.example.com", "web-token"},
+			summary: "3 domains",
+		},
+		{
+			name:    "single active domain",
+			data:    active,
+			want:    []string{"shop.example.com", "active"},
+			omit:    []string{"rumpty-challenge.shop.example.com", "shop-token"},
+			summary: "1 domain",
+		},
 		{name: "json", data: domains, json: true},
 		{name: "empty table", data: "[]", want: []string{"No custom domains for web."}},
 		{name: "empty json", data: "null", json: true},
@@ -68,6 +94,12 @@ func TestVMDomainListHTTP(t *testing.T) {
 			}
 			for _, want := range tc.want {
 				assert.Contains(t, out.String(), want)
+			}
+			for _, omit := range tc.omit {
+				assert.NotContains(t, out.String(), omit)
+			}
+			if tc.summary != "" {
+				assert.True(t, strings.HasSuffix(out.String(), "\n"+tc.summary+"\n"), "expected count after the table: %q", out.String())
 			}
 		})
 	}

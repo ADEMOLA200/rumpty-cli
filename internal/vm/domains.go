@@ -32,10 +32,28 @@ func ListDomains(ctx context.Context, rt *app.Runtime, ref string, format term.O
 		return err
 	}
 
-	table := term.NewTable(w, "DOMAIN", "STATUS")
+	table := term.NewTable(w, "DOMAIN", "STATUS", "TXT NAME", "TXT VALUE", "LAST ERROR")
 	for i := range domains {
 		domain := &domains[i]
-		table.Row(domain.DomainName, term.StatusBadge(w, orDash(domain.Status)))
+		var txtName, txtValue, lastError string
+		if domain.Status == "pending" || domain.Status == "failed" {
+			txtName = "rumpty-challenge." + domain.DomainName
+			txtValue = domain.VerificationTXT
+		}
+		if domain.Status == "failed" {
+			lastError = domain.LastError
+		}
+		table.Row(
+			domain.DomainName,
+			term.StatusBadge(w, orDash(domain.Status)),
+			orDash(txtName),
+			orDash(txtValue),
+			orDash(lastError),
+		)
 	}
-	return table.Render()
+	if err := table.Render(); err != nil {
+		return err
+	}
+	_, err = fmt.Fprintln(w, term.Muted(w, term.Plural(len(domains), "domain", "domains")))
+	return err
 }
