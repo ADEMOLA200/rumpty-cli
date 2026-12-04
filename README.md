@@ -102,6 +102,7 @@ Add `--watch` to keep syncing as files change, or `--daemon` to do the same in a
 | `exec` | Run a non-interactive command on a VM |
 | `expose` / `unexpose` | Add or remove a public URL for a VM service |
 | `vm` | Manage workspace VMs: `ls`, `get`, `metrics` (supports `-o json`), `create`, `start`, `stop`, `reboot`, `delete` (asks you to type the VM name; `--yes` skips), `snapshot ls`, `snapshot create` (waits until ready), `snapshot rm` (asks first; `--yes` skips) |
+| `vm domain ls` | List a VM's custom domains and their verification status (supports `-o json`) |
 | `plans` / `images` / `zones` | List the plans, OS images and zones to use with `vm create` |
 | `load-balancer` (alias `lb`) | Put several VMs behind one HTTPS address: `ls`, `get`, `create`, `update`, `delete`, `add-target`, `remove-target` |
 | `workspaces` | List workspaces you can access |
