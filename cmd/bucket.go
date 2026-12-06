@@ -28,6 +28,8 @@ func newBucketCmd(rt *app.Runtime) *cobra.Command {
 	}
 
 	cmd.AddCommand(newBucketListCmd(rt))
+	cmd.AddCommand(newBucketCreateCmd(rt))
+	cmd.AddCommand(newBucketDeleteCmd(rt))
 	cmd.AddCommand(newBucketObjectsCmd(rt))
 	cmd.AddCommand(newBucketCpCmd(rt))
 	cmd.AddCommand(newBucketKeysCmd(rt))
@@ -56,6 +58,47 @@ func newBucketListCmd(rt *app.Runtime) *cobra.Command {
 		},
 	}
 	addOutputFlag(cmd, &output)
+	return cmd
+}
+
+func newBucketCreateCmd(rt *app.Runtime) *cobra.Command {
+	var visibility string
+	cmd := &cobra.Command{
+		Use:   "create <name>",
+		Short: "Create a bucket",
+		Long:  "Create a bucket in the workspace. It starts as provisioning and is ready shortly after.",
+		Example: `  rumpty bucket create dev --ws dev-team
+  rumpty bucket create "dev assets" --visibility private`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return buckets.Create(cmd.Context(), rt, args[0], visibility)
+		},
+	}
+	cmd.Flags().StringVar(&visibility, "visibility", "public", "public or private (cannot be changed later)")
+	return cmd
+}
+
+func newBucketDeleteCmd(rt *app.Runtime) *cobra.Command {
+	var yes bool
+	cmd := &cobra.Command{
+		Use:     "rm <bucket>",
+		Aliases: []string{"delete"},
+		Short:   "Delete a bucket",
+		Long:    "Delete a bucket from the workspace. The deletion is immediate and cannot be undone.",
+		Example: `  rumpty bucket rm dev
+  rumpty bucket rm dev --yes`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if err := rt.Config.ValidateForSSH(); err != nil {
+				return config.NewUsageError("%v", err)
+			}
+			return buckets.Delete(cmd.Context(), rt, args[0], yes)
+		},
+	}
+	cmd.Flags().BoolVarP(&yes, "yes", "y", false, "Skip the confirmation prompt")
 	return cmd
 }
 

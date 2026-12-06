@@ -26,6 +26,8 @@ type AssetBucketOperationResult struct {
 	Bucket      AssetBucket `json:"bucket"`
 	Status      string      `json:"status"`
 	EventsURL   string      `json:"events_url"`
+	IsReplay    bool        `json:"is_replay"`
+	IsCompleted bool        `json:"is_completed,omitempty"`
 }
 
 type CreateAssetBucketRequest struct {
@@ -78,6 +80,10 @@ func (c *Client) CreateAssetBucket(ctx context.Context, workspace string, req Cr
 	var data AssetBucketOperationResult
 	err := c.post(ctx, "/v1/asset-buckets", req, &data, workspaceRequestOptions(workspace, idempotency))
 	return data, err
+}
+
+func (c *Client) DeleteAssetBucket(ctx context.Context, workspace, bucketUID string) error {
+	return c.deleteWithOptions(ctx, "/v1/asset-buckets/"+url.PathEscape(bucketUID), nil, workspaceRequestOptions(workspace, ""))
 }
 
 func (c *Client) RevokeAssetAccessKey(ctx context.Context, workspace, keyUID string) error {
